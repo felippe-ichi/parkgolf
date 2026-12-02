@@ -1,7 +1,7 @@
 /* Guarda o app no aparelho para abrir sem internet. Com internet, sempre busca a versão mais nova. */
 /* O nome do cache inclui a pasta do app, para que a cópia de teste e a de produção no mesmo endereço não apaguem o cache uma da outra */
 const BASE = "parkgolf:" + new URL(self.registration.scope).pathname + ":";
-const CACHE = BASE + "202612021816";
+const CACHE = BASE + "202612021827";
 const ARQUIVOS = ["./", "./index.html", "./config.js", "./xlsx.full.min.js", "./manifest.webmanifest", "./icone-192.png", "./icone-512.png", "./sobre.html", "./privacidade.html", "./termos.html", "./paginas.css", "./paginas.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS).then(() => c.add("./logo.gif").catch(() => { }))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith(BASE) || k.startsWith("parkgolf-")) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

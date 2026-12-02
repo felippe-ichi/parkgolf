@@ -491,6 +491,8 @@ table.sm-t{width:100%;border-collapse:collapse;table-layout:fixed}
 /* Marcador (modelo MARCADOR) */
 .mk-sheet{padding:7mm 7mm;font-family:Calibri,Carlito,"Atkinson Hyperlegible",Arial,sans-serif}
 .mk{height:139mm;overflow:hidden;padding-top:2mm}
+.mk-1 .mk{height:281mm}
+.mk-1 .mk-t tr.mk-h td{height:8.4mm}
 .mk + .mk{border-top:.6pt solid #000;padding-top:4mm}
 .mk-ti{text-align:center;font-weight:700;font-size:8.5pt;margin-bottom:1.5mm}
 .mk-halves{display:flex;gap:4mm}
@@ -1757,8 +1759,9 @@ function semTorneio(msg) { return `<div class="panel empty"><p>${msg || "Crie um
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
 
 /* ============ Versão ============ */
-const APP_VERSAO = "1.0.0";
+const APP_VERSAO = "1.0.1";
 const NOVIDADES = [
+  ["1.0.1", "02/12/2026", ["Marcador de pontuação com mais de 9 buracos por campo sai em folha inteira, sem cortar buracos."]],
   ["1.0.0", "02/12/2026", ["Primeira versão para uso oficial.", "Nomes em maiúsculas e minúsculas na tela, ícones e novo cabeçalho das páginas.", "Líder e federado mais discretos, com marcação em lote.", "Identidade da organização (nome e logo) na tela e nos impressos.", "Classificação por agremiação, tabela de hole in one e finalização do torneio com resultados no Google Drive.", "Login com Google, uso sem internet e aplicativo instalável."]]
 ];
 function abrirSobre() {
@@ -2361,7 +2364,9 @@ function gerarDoc(k, t) {
       <tr class="mk-s2"><td class="lab">SOMA</td>${pls.map(() => { const a = Math.ceil(C.length / 2); return `<td colspan="${a}"></td>${C.length - a ? `<td colspan="${C.length - a}"></td>` : ""}`; }).join("")}</tr>
       <tr class="mk-tot"><td class="lab">TOTAL</td>${pls.map(() => `<td colspan="${C.length}"></td>`).join("")}</tr>
     </table>`;
-    return chunk(blocos, 2).map(pg => `<div class="sheet mk-sheet">${pg.map(({ g, d, dono }) => {
+    /* Com mais de 9 buracos por campo, um marcador por folha para caber todos os buracos */
+    const porFolha = H > 9 ? 1 : 2;
+    return chunk(blocos, porFolha).map(pg => `<div class="sheet mk-sheet${porFolha === 1 ? " mk-1" : ""}">${pg.map(({ g, d, dono }) => {
       const pls = g.jogadores.map(j => P(j.key, j.snap));
       const pares = chunk(pls, 2); while (pares.length < 2) pares.push([]);
       pares.forEach(pr => { while (pr.length < 2) pr.push(null); });
