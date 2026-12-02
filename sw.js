@@ -1,6 +1,6 @@
 /* Guarda o app no aparelho para abrir sem internet. Com internet, sempre busca a versão mais nova. */
-const CACHE = "parkgolf-202612020043";
-const ARQUIVOS = ["./", "./index.html", "./config.js", "./xlsx.full.min.js", "./manifest.webmanifest", "./icone-192.png", "./icone-512.png"];
+const CACHE = "parkgolf-202612021752";
+const ARQUIVOS = ["./", "./index.html", "./config.js", "./xlsx.full.min.js", "./manifest.webmanifest", "./icone-192.png", "./icone-512.png", "./logo.gif"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

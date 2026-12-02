@@ -54,9 +54,13 @@ img{max-width:100%}
 /* ===== Estrutura: barra lateral + conteúdo ===== */
 .app{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100%}
 .side{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--side);color:var(--side-ink);padding:22px 16px 18px;overflow-y:auto}
-.brand{display:flex;align-items:center;gap:11px;padding:0 6px 18px;font-weight:700;font-size:17px;line-height:1.2;letter-spacing:-.005em}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 6px 18px;font-weight:700;font-size:16.5px;line-height:1.2;letter-spacing:-.005em;background:none;border:0;color:inherit;text-align:left;cursor:pointer;width:100%;border-radius:var(--r-md)}
+.brand:hover .bt{text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
+.blogo{flex:none;width:40px;height:40px;border-radius:10px;object-fit:contain}
+img.blogo{background:#fff;padding:2px}
+.bt{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .brand small{display:block;font-weight:400;font-size:13px;color:var(--side-muted);letter-spacing:0}
-.brand svg{flex:none}
+
 .tsel{background:var(--side-2);border:1px solid var(--side-line);border-radius:var(--r-md);padding:10px 12px 12px;margin-bottom:18px}
 .tsel label{display:block;font-size:12.5px;color:var(--side-muted);margin-bottom:4px}
 .tsel select{width:100%;background:transparent;border:0;color:var(--side-ink);font-weight:600;font-size:15px;padding:0;min-height:0;appearance:auto;cursor:pointer}
@@ -125,19 +129,24 @@ label.f,.field > span.f{display:block;font-weight:600;font-size:14px;margin-bott
 
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px;box-shadow:var(--sh-1)}
 .panel + .panel{margin-top:14px}
-.note{border:1px solid;border-radius:var(--r-md);padding:12px 16px;margin:14px 0;font-size:15px}
-.note.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
-.note.bad{background:var(--bad-bg);color:var(--bad-ink);border-color:var(--bad-line)}
-.note.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-line)}
+.note{border:1px solid var(--line);border-left-width:3px;border-radius:var(--r-md);padding:11px 14px;margin:12px 0;font-size:14.5px;background:var(--surface);color:var(--ink)}
+.note.row{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
+.note.row > .i{flex:none;width:18px;height:18px}
+.note .nt{flex:1 1 320px}
+.note .na{display:flex;gap:8px;flex-wrap:wrap}
+.note.warn{border-color:var(--line);border-left-color:#D9A400}
+.note.warn > .i{color:#C99700}
+.note.bad{border-color:var(--bad-line);border-left-color:var(--bad-ink);background:var(--bad-bg);color:var(--bad-ink)}
+.note.ok{border-color:var(--ok-line);border-left-color:var(--pri);background:var(--ok-bg);color:var(--ok-ink)}
 .note b{font-weight:700}
 .note ul{margin:6px 0 0;padding-left:20px}
 
 /* Faixa de números: um bloco só, dividido */
 .facts{display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);margin:0 0 18px;box-shadow:var(--sh-1);overflow:hidden}
-.fact{flex:1 1 150px;display:flex;flex-direction:column;gap:2px;padding:14px 20px;border-right:1px solid var(--line)}
+.fact{flex:1 1 140px;display:flex;flex-direction:column;gap:0;padding:10px 18px;border-right:1px solid var(--line)}
 .fact:last-child{border-right:0}
-.fact strong{font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.fact span{color:var(--muted);font-size:13.5px}
+.fact strong{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.fact span{color:var(--muted);font-size:13px}
 .facts .btn{margin:auto 16px}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .cat{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:14px;background:var(--surface)}
@@ -246,6 +255,69 @@ dialog.confirm{max-width:min(480px,94vw)}
 .final-cta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin:0 0 16px}
 .note.final{margin:0 0 16px}
 .sc input:disabled{background:var(--surface-2);color:var(--ink);opacity:1;border-color:transparent}
+/* ===== Ícones e componentes ===== */
+.i{width:18px;height:18px;flex:none;vertical-align:-3px;fill:none}
+.btn .i{width:17px;height:17px;margin-left:-2px}
+.btn.sm .i{width:15px;height:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Cabeçalho de página */
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin:0 0 20px}
+.ph .lead{margin:2px 0 0}
+.ph-a{display:flex;flex-wrap:wrap;gap:8px}
+/* Filtros */
+.bar.filtros{gap:8px}
+.bar.filtros .seg label{min-height:30px;padding:4px 12px;font-size:14px}
+.bar.filtros input,.bar.filtros select{min-height:38px;font-size:14.5px;padding-top:6px;padding-bottom:6px}
+.cont{margin:-6px 0 10px}
+/* Tabela de jogadores */
+.t th.cb,.t td.cb{width:40px;padding-right:0}
+.t .cb input{width:17px;height:17px;accent-color:var(--pri);vertical-align:middle}
+.t td.id,.t .id{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13px;color:var(--muted);letter-spacing:.01em}
+.t.jog td{padding-top:7px;padding-bottom:7px}
+.t tr.selecionada td{background:var(--pri-soft)}
+.lid{display:inline-grid;place-items:center;width:34px;height:30px;border-radius:var(--r-sm);border:1px solid transparent;background:none;color:var(--line-2);cursor:pointer}
+.lid:hover{background:var(--surface-3);color:var(--muted)}
+.lid.on{color:#B88A00}
+.lid.on .i{fill:#F2C200;stroke:#B88A00}
+.fed{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:28px;border-radius:999px;border:1px solid transparent;background:none;cursor:pointer;font-weight:600;font-size:12.5px;padding:2px 10px}
+button.fed:hover{background:var(--surface-3)}
+.fed.on{color:var(--pri);padding:2px 6px}
+.fed.on .i{width:17px;height:17px}
+.fed.off{color:var(--bad-ink);background:var(--bad-bg);border-color:var(--bad-line)}
+.bulk{position:sticky;bottom:14px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding:10px 14px;border-radius:var(--r-lg);background:var(--side);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.bulk b{margin-right:6px}
+.bulk .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+.bulk .btn:hover{background:rgba(255,255,255,.16)}
+/* Barra lateral */
+.tinfo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;font-size:12.5px;color:var(--side-muted)}
+.tinfo .linkish{color:var(--side-ink);font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--side-ink)}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--side-muted)}
+.chip.ok::before{background:#4ADE80}.chip.info::before{background:#60A5FA}.chip.warn::before{background:var(--flag)}
+.nav-i .n{position:relative}
+.nav-i .n .i{width:15px;height:15px}
+.nav-i .n .ok{position:absolute;right:-4px;bottom:-4px;width:14px;height:14px;border-radius:50%;background:#22A05A;color:#fff;display:grid;place-items:center;border:2px solid var(--side)}
+.nav-i .n .ok .i{width:9px;height:9px;stroke-width:3.5}
+.nav-i[aria-current="page"] .n .ok{border-color:var(--side-2)}
+.status small{display:block;color:var(--side-muted);font-size:12.5px}
+.sbtn{gap:8px}
+.sbtn .i{width:16px;height:16px}
+.menu{position:relative}
+.menu summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:38px;padding:7px 12px;border-radius:var(--r-sm);border:1px solid rgba(255,255,255,.16);color:var(--side-ink);font-weight:600;font-size:14px;cursor:pointer}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover,.menu[open] summary{background:rgba(255,255,255,.07)}
+.menu summary .i{width:16px;height:16px}
+.menu-p{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:20;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.mi{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;background:none;border-radius:var(--r-sm);font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;text-align:left}
+.mi:hover{background:var(--surface-2)}
+.mi .i{width:16px;height:16px;color:var(--muted)}
+.menu-p hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+#instalar{margin-top:4px}
+/* Identidade */
+.mk-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mk-prev{width:84px;height:84px;border:1px dashed var(--line-2);border-radius:var(--r-md);display:grid;place-items:center;background:#fff;overflow:hidden}
+.mk-prev img{max-width:76px;max-height:76px;object-fit:contain}
+.sheet .plogo{height:11mm;width:auto;vertical-align:middle;margin-right:3mm}
 #print-root{display:none}
 
 /* Telas menores: barra lateral vira barra superior */
@@ -261,6 +333,9 @@ dialog.confirm{max-width:min(480px,94vw)}
   .nav-i{width:auto;flex:none;padding:7px 12px 7px 8px;gap:8px;min-height:40px}
   .nav-i .m{display:none}
   .side-foot{position:static;margin:0 -14px;padding:10px 14px;background:var(--side-2)}
+  .menu-p{bottom:auto;top:calc(100% + 6px)}
+  .ph{align-items:flex-start}
+  .t td.cb,.t th.cb{display:none}
   .sync{border:0;padding:0 0 8px}
   .dados{flex-direction:row;flex-wrap:wrap}
   .sbtn{width:auto;flex:1 1 auto;min-height:36px}
@@ -447,12 +522,13 @@ table.mk-t{flex:1;border-collapse:collapse;table-layout:fixed;width:100%}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-users" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-checklist" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-printer" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></symbol><symbol id="i-download" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V3"/><path d="M5 4h12l-2.5 4.5L17 13H5z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol><symbol id="i-more" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol><symbol id="i-save" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol><symbol id="i-image" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol><symbol id="i-logout" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-install" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M12 7v6M9 10l3 3 3-3"/></symbol></defs></svg>
 <div class="app">
 <aside class="side" aria-label="Navegação">
-  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1D6A43"/><ellipse cx="17" cy="27" rx="10" ry="2.6" fill="rgba(255,255,255,.18)"/><path d="M13 27V7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M14 7.4l10 3.9-10 3.9z" fill="#F2C200"/><circle cx="21" cy="25.6" r="2.3" fill="#fff"/></svg><span>Torneios de Park Golf<small>Gestão de torneios</small></span></div>
-  <div class="tsel"><label for="tsel">Torneio atual</label><select id="tsel"></select></div>
+  <button class="brand" id="brand" data-act="marca" title="Identidade da organização"></button>
+  <div class="tsel"><label for="tsel">Torneio atual</label><select id="tsel"></select><div class="tinfo" id="tinfo"></div></div>
   <nav class="nav" id="steps" aria-label="Etapas do torneio"></nav>
-  <div class="side-foot"><div class="sync"><div class="status" id="status" role="status"></div></div><div class="dados" id="dados"></div><button class="sbtn quiet" id="instalar" hidden>Instalar aplicativo</button></div>
+  <div class="side-foot"><div class="sync"><div class="status" id="status" role="status"></div></div><div class="dados" id="dados"></div><button class="sbtn quiet" id="instalar" hidden><svg class="i" aria-hidden="true"><use href="#i-install"/></svg>Instalar aplicativo</button></div>
 </aside>
 <main id="main" tabindex="-1"></main>
 </div>
@@ -1217,6 +1293,7 @@ async function coletarDados() {
   else Object.keys(S.torneios).forEach(id => { const v = Store._lsGet("placares/" + id); if (v) docs["placares/" + id] = v; });
   if (S.atual) docs["placares/" + S.atual] = { notas: { ...((docs["placares/" + S.atual] || {}).notas || {}), ...S.notas } };
   docs["config/app"] = { atual: S.atual };
+  if (Object.keys(S.marca || {}).length) docs["config/marca"] = S.marca;
   return { app: "torneios-park-golf", versao: VERSAO_DADOS, salvoEm: new Date().toISOString(), docs };
 }
 /* Versão do formato do arquivo de dados. Arquivos antigos são ajustados ao abrir. */
@@ -1457,9 +1534,9 @@ async function vincularGoogle() {
   else { await gravarVinculado(); if (Vinc.estado === "conectado") toast(`Pronto: os dados agora ficam no Google Drive, na pasta “${dir.name}”.`); }
 }
 async function desvincular() {
-  if (!(await confirmar(`Parar de sincronizar com a pasta “${Vinc.nome}”? Os arquivos continuam no Drive e os dados continuam neste computador.`, { titulo: "Desconectar pasta", ok: "Desconectar" }))) return;
+  if (!(await confirmar(GD ? `Sair da conta Google${Vinc.handle && Vinc.handle.email ? " " + Vinc.handle.email : ""}? Os arquivos continuam no Drive e os dados continuam neste aparelho, mas deixam de sincronizar.` : `Parar de sincronizar com a pasta “${Vinc.nome}”? Os arquivos continuam no Drive e os dados continuam neste computador.`, { titulo: GD ? "Sair da conta Google" : "Desconectar pasta", ok: GD ? "Sair" : "Desconectar" }))) return;
   clearTimeout(Vinc.timer); await idbSet("pasta", null); await idbSet("gdrive", null); if (GD) GDRIVE.sair();
-  Object.assign(Vinc, { handle: null, nome: "", estado: "nenhum" }); renderTop(); toast("Pasta desconectada.");
+  Object.assign(Vinc, { handle: null, nome: "", estado: "nenhum" }); renderTop(); toast(GD ? "Você saiu da conta Google." : "Pasta desconectada.");
 }
 
 window.addEventListener("online", () => { if (Vinc.estado === "conectado") { Vinc.offline = false; gravarVinculado(); } renderTop(); });
@@ -1613,38 +1690,46 @@ function navMeta(v) {
   return "";
 }
 function renderTop() {
-  $("#steps").innerHTML = VIEWS.map(([v, l], i) => { const m = navMeta(v); return `<button class="nav-i" data-go="${v}" ${S.view === v ? 'aria-current="page"' : ""}><span class="n">${i + 1}</span><span class="l">${l}</span>${m ? `<span class="m num">${esc(m)}</span>` : ""}</button>`; }).join("");
+  $("#steps").innerHTML = VIEWS.map(([v, l], i) => { const m = navMeta(v); const ok = etapaFeita(v); return `<button class="nav-i${ok ? " feita" : ""}" data-go="${v}" ${S.view === v ? 'aria-current="page"' : ""} title="Etapa ${i + 1}${ok ? " (concluída)" : ""}"><span class="n">${ic(ICONE_ETAPA[v])}${ok ? `<span class="ok">${ic("check")}</span>` : ""}</span><span class="l">${l}</span>${m ? `<span class="m num">${esc(m)}</span>` : ""}</button>`; }).join("");
+  const mk = marcaAtual(); const br = $("#brand");
+  if (br) br.innerHTML = `${mk.logo ? `<img class="blogo" src="${esc(mk.logo)}" alt="">` : `<svg class="blogo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1D6A43"/><ellipse cx="17" cy="27" rx="10" ry="2.6" fill="rgba(255,255,255,.18)"/><path d="M13 27V7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M14 7.4l10 3.9-10 3.9z" fill="#F2C200"/><circle cx="21" cy="25.6" r="2.3" fill="#fff"/></svg>`}<span class="bt">${esc(mk.nome || "Torneios de Park Golf")}<small>${mk.nome ? "Torneios de Park Golf" : "Gestão de torneios"}</small></span>`;
+  const tt = T(); const si = situacao(tt); const ti = $("#tinfo");
+  if (ti) ti.innerHTML = tt ? `<span class="chip ${si[1]}">${si[0]}</span>${tt.datas?.[0] ? `<span>${fmtDate(tt.datas[0])}${tt.dias == 2 && tt.datas?.[1] ? " e " + fmtDate(tt.datas[1]) : ""}</span>` : ""}` : `<button class="linkish" data-act="novo-torneio">${ic("plus")}Criar torneio</button>`;
   const ts = Object.entries(S.torneios).sort((a, b) => String(b[1].datas?.[0] || "").localeCompare(String(a[1].datas?.[0] || "")));
   const sel = $("#tsel");
   sel.innerHTML = ts.length ? ts.map(([id, t]) => `<option value="${esc(id)}" ${id === S.atual ? "selected" : ""}>${esc(t.nome)}${t.datas?.[0] ? " (" + fmtDate(t.datas[0]) + ")" : ""}</option>`).join("") : `<option value="">Nenhum torneio criado</option>`;
   sel.disabled = !ts.length;
   const salvo = metaNum("salvo"); const pend = alteradoSemSalvar();
   let st = "", cls = "", acoes = "";
-  const abrir = `<label class="sbtn">Abrir dados<input type="file" id="abrir-dados" accept=".json,application/json" hidden></label>`;
-  const planilha = `<button class="sbtn" data-act="baixar-consolidado" title="Excel com resultados de todos os torneios, premiação, holes in one, ranking e cadastro">Baixar planilha consolidada</button>`;
+  const abrir = `<label class="mi">${ic("folder")}Abrir arquivo de dados<input type="file" id="abrir-dados" accept=".json,application/json" hidden></label>`;
+  const planilha = `<button class="mi" data-act="baixar-consolidado" title="Excel com resultados de todos os torneios, premiação, holes in one, ranking e cadastro">${ic("sheet")}Baixar planilha consolidada</button>`;
+  const copia = `<button class="mi" data-act="salvar-dados" title="Baixa uma cópia datada de todos os dados">${ic("save")}Salvar cópia dos dados</button>`;
+  const marcaBtn = `<button class="mi" data-act="marca">${ic("image")}Identidade da organização</button>`;
+  const sair = `<button class="mi" data-act="desvincular">${ic("logout")}${GD ? "Sair da conta Google" : "Desconectar pasta"}</button>`;
+  const menu = itens => `<details class="menu"><summary>${ic("more")}Dados e arquivos</summary><div class="menu-p" role="menu">${itens}</div></details>`;
   if (Store.mode === "local") {
     if (Vinc.estado !== "nenhum" && GD && (Vinc.offline || !navigator.onLine)) {
       cls = "warn"; st = "Sem internet: tudo fica salvo neste aparelho e vai para o Google Drive quando a conexão voltar";
-      acoes = `${planilha}<button class="sbtn" data-act="salvar-dados">Salvar cópia dos dados</button>${abrir}`;
+      acoes = menu(`${planilha}${copia}${abrir}${marcaBtn}`);
     } else if (Vinc.estado === "conectado") {
-      cls = "ok"; st = GD ? (Vinc.gravando || pend ? `Enviando ao Google Drive…` : `Sincronizado com o Google Drive${Vinc.handle && Vinc.handle.email ? ` (${esc(Vinc.handle.email)})` : ""}${salvo ? ` às ${new Date(salvo).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""}`) : Vinc.gravando || pend ? `Sincronizando com a pasta “${esc(Vinc.nome)}”…` : `Sincronizado com a pasta “${esc(Vinc.nome)}”${salvo ? ` às ${new Date(salvo).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""}`;
-      acoes = `${planilha}<button class="sbtn" data-act="salvar-dados" title="Baixa uma cópia datada de todos os dados">Salvar cópia dos dados</button>${abrir}<button class="sbtn quiet" data-act="desvincular">Desconectar pasta</button>`;
+      cls = "ok"; st = GD ? (Vinc.gravando || pend ? `Enviando ao Google Drive…` : `Sincronizado com o Google Drive${Vinc.handle && Vinc.handle.email ? `<small>${esc(Vinc.handle.email)}</small>` : ""}${salvo ? ` às ${new Date(salvo).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""}`) : Vinc.gravando || pend ? `Sincronizando com a pasta “${esc(Vinc.nome)}”…` : `Sincronizado com a pasta “${esc(Vinc.nome)}”${salvo ? ` às ${new Date(salvo).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""}`;
+      acoes = menu(`${planilha}${copia}${abrir}${marcaBtn}<hr>${sair}`);
     } else if (Vinc.estado === "precisa-permissao") {
       cls = "warn"; st = GD ? "Entre de novo com a conta Google para sincronizar" : `A pasta “${esc(Vinc.nome)}” precisa ser reconectada`;
-      acoes = `<button class="sbtn main" data-act="reconectar" title="O navegador pede permissão a cada vez que o app é aberto">Reconectar ao Google Drive</button>${planilha}<button class="sbtn quiet" data-act="desvincular">Desconectar pasta</button>`;
+      acoes = `<button class="sbtn main" data-act="reconectar" title="O navegador pede permissão a cada vez que o app é aberto">${ic("cloud")}${GD ? "Entrar com Google" : "Reconectar ao Google Drive"}</button>` + menu(`${planilha}${copia}${abrir}${marcaBtn}<hr>${sair}`);
     } else if (Vinc.estado === "erro") {
       cls = "bad"; st = `Erro ao sincronizar com “${esc(Vinc.nome)}”`;
-      acoes = `<button class="sbtn main" data-act="reconectar">Tentar de novo</button><button class="sbtn" data-act="vincular">Escolher outra pasta</button>${planilha}`;
+      acoes = `<button class="sbtn main" data-act="reconectar">Tentar de novo</button>` + menu(`<button class="mi" data-act="vincular">${ic("folder")}${GD ? "Entrar com outra conta" : "Escolher outra pasta"}</button>${planilha}${copia}${abrir}${marcaBtn}`);
     } else {
       cls = EMBUTIDO ? "bad" : (pend ? "warn" : ""); st = EMBUTIDO ? "Prévia: abra o arquivo direto no navegador para guardar os dados" : pend ? "Há alterações fora do Google Drive" : (salvo ? `Cópia salva em ${hora(salvo)}` : "Dados só neste computador");
-      acoes = `<button class="sbtn main" data-act="vincular">Sincronizar com o Google Drive</button>${planilha}<button class="sbtn" data-act="salvar-dados">Salvar cópia dos dados</button>${abrir}`;
+      acoes = `<button class="sbtn main" data-act="vincular">${ic("cloud")}Conectar Google Drive</button>` + menu(`${planilha}${copia}${abrir}${marcaBtn}`);
     }
   } else if (Store.mode === "db") {
     cls = S.demora ? "bad" : "ok"; st = S.demora ? "Sem conexão com os dados" : "Dados salvos na nuvem";
-    acoes = `${planilha}<button class="sbtn" data-act="salvar-dados" title="Baixa todos os dados num arquivo que abre na versão independente">Baixar dados</button>`;
+    acoes = menu(`${planilha}<button class="mi" data-act="salvar-dados" title="Baixa todos os dados num arquivo que abre na versão independente">${ic("save")}Baixar dados</button>${marcaBtn}`);
   }
   $("#status").innerHTML = st ? `<span class="dot ${cls}"></span><span>${st}</span>` : "";
-  const dd = $("#dados"); if (dd) dd.innerHTML = acoes;
+  const dd = $("#dados"); if (dd) { const aberto = !!dd.querySelector("details[open]"); dd.innerHTML = acoes; if (aberto) { const m = dd.querySelector("details"); if (m) m.open = true; } }
 }
 function render() {
   if (S.view === "resultados" && S.resTab === "lancar" && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.sc && $("#res-body")) { renderTop(); renderResultadosParcial(); return; }
@@ -1660,6 +1745,84 @@ function render() {
 function semTorneio(msg) { return `<div class="panel empty"><p>${msg || "Crie um torneio para continuar."}</p><button class="btn pri" data-go="torneio">Criar torneio</button></div>`; }
 
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
+
+/* ============ Apresentação ============ */
+/* Nomes em maiúsculas e minúsculas na tela (o cadastro e os impressos ficam como estão) */
+const CONECT = new Set(["DE", "DA", "DO", "DAS", "DOS", "E", "DI", "DU", "DEL", "VAN", "VON", "Y"]);
+function tc(s, cidade) {
+  s = String(s ?? "").trim(); if (!s) return "";
+  if (/[a-zà-ÿ]/.test(s)) return s;
+  return s.split(/(\s+|-)/).map((w, i) => {
+    if (/^\s+$|^-$/.test(w)) return w;
+    if (w.includes(".")) return w.length <= 3 || /\.\w/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase();
+    if (i > 0 && CONECT.has(w)) return w.toLowerCase();
+    if (cidade && w.length <= 4 && /^[A-Z]+$/.test(w) && !CONECT.has(w)) return w;
+    return w.charAt(0) + w.slice(1).toLowerCase();
+  }).join("");
+}
+function nomeExib(p) { return `${tc(p && p.nome)} ${tc(p && p.sobrenome)}`.trim(); }
+/* Ícones (traço simples, cor do texto) */
+function ic(n, cls) { return `<svg class="i${cls ? " " + cls : ""}" aria-hidden="true" focusable="false"><use href="#i-${n}"/></svg>`; }
+/* Cabeçalho de página: título e ações na mesma linha */
+function cab(titulo, lead, acoes) { return `<header class="ph"><div class="ph-t"><h1>${titulo}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}</div>${acoes ? `<div class="ph-a">${acoes}</div>` : ""}</header>`; }
+function situacao(t) {
+  if (!t) return null;
+  if (t.finalizado) return ["Finalizado", "ok"];
+  if ((t.grupos || []).length) return estaTravado(t) ? ["Grupos travados", "info"] : ["Grupos sorteados", "info"];
+  if ((t.inscritos || []).length) return ["Inscrições abertas", "warn"];
+  return ["Em preparação", ""];
+}
+function etapaFeita(v) {
+  const t = T();
+  if (v === "jogadores") return Object.keys(S.players).length > 0;
+  if (!t) return false;
+  if (v === "torneio") return true;
+  if (v === "inscricoes") return (t.inscritos || []).length >= 3;
+  if (v === "grupos") return (t.grupos || []).length > 0;
+  if (v === "impressos") return !!t.impressoEm;
+  if (v === "resultados") return !!t.finalizado;
+  return false;
+}
+const ICONE_ETAPA = { jogadores: "users", torneio: "calendar", inscricoes: "checklist", grupos: "grid", impressos: "printer", resultados: "trophy" };
+/* Identidade da organização: nome e logo, na tela e nos impressos */
+S.marca = {}; S.marcaCfgLogo = "";
+function marcaAtual() {
+  const c = (window.PG_CONFIG || {}).marca || {};
+  return { nome: S.marca.nome ?? c.nome ?? "", logo: S.marca.logo || S.marcaCfgLogo || "", impressos: S.marca.impressos !== false };
+}
+(async () => {
+  const c = (window.PG_CONFIG || {}).marca || {}; if (!c.logo) return;
+  try { const b = await (await fetch(c.logo)).blob(); S.marcaCfgLogo = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); renderTop(); } catch (e) { }
+})();
+function logoImpresso() { const m = marcaAtual(); return m.logo && m.impressos ? `<img class="plogo" src="${esc(m.logo)}" alt="">` : ""; }
+function abrirMarca() {
+  const m = marcaAtual(); let logo = m.logo; const d = $("#dlg");
+  const desenhar = () => { $("#mk-prev").innerHTML = logo ? `<img src="${esc(logo)}" alt="Logo atual">` : `<span class="muted small">Sem logo</span>`; $("#mk-rem").hidden = !logo; };
+  d.innerHTML = `<div class="dlg-h"><h3>Identidade da organização</h3><button type="button" class="x" data-act="fechar" aria-label="Fechar">×</button></div>
+  <div class="dlg-b">
+    <div class="field"><label class="f" for="mk-nome">Nome da organização</label><input type="text" id="mk-nome" value="${esc(m.nome)}" placeholder="ex.: Associação de Park Golf de Ponta Grossa"></div>
+    <div class="field"><span class="f">Logo</span><div class="mk-row"><div class="mk-prev" id="mk-prev"></div><div><label class="btn">${ic("upload")}Escolher imagem<input type="file" id="mk-file" accept="image/*" hidden></label> <button type="button" class="btn ghost" id="mk-rem">Remover</button><p class="muted small" style="margin:6px 0 0">PNG, JPG ou GIF. Imagens quadradas ficam melhores.</p></div></div></div>
+    <label class="chk"><input type="checkbox" id="mk-imp" ${m.impressos ? "checked" : ""}> Mostrar o logo na premiação, na tabela de grupos e na lista alfabética</label>
+  </div>
+  <div class="dlg-f"><button type="button" class="btn" data-act="fechar">Cancelar</button><button type="button" class="btn pri" id="mk-ok">Salvar</button></div>`;
+  d.showModal(); desenhar();
+  $("#mk-rem").onclick = () => { logo = ""; desenhar(); };
+  $("#mk-file").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image(); img.onload = () => {
+      const max = 256, s = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      logo = c.toDataURL("image/png"); URL.revokeObjectURL(img.src); desenhar();
+    };
+    img.onerror = () => toast("Não foi possível ler esta imagem."); img.src = URL.createObjectURL(f);
+  };
+  $("#mk-ok").onclick = async () => {
+    S.marca = { nome: $("#mk-nome").value.trim(), logo: logo === S.marcaCfgLogo ? "" : logo, semLogo: !logo, impressos: $("#mk-imp").checked };
+    if (!logo) S.marcaCfgLogo = "";
+    d.close(); renderTop(); if (S.view === "impressos") render();
+    await Store.set("config/marca", S.marca).catch(() => { }); toast("Identidade salva.");
+  };
+}
 /* ============ 1. Jogadores ============ */
 function filtrarJogadores() {
   const f = S.fJog; const q = norm(f.q); const pend = f.pend ? pendenciasBase(S.players) : null;
@@ -1679,30 +1842,31 @@ function vJogadores() {
   const all = Object.values(S.players); const lista = filtrarJogadores(); const pend = pendenciasBase(S.players);
   const t = T(); const f = S.fJog;
   const nLid = all.filter(p => p.lider).length, nFed = all.filter(p => p.federado).length;
-  return `
-  <h1>Jogadores</h1>
-  <p class="lead">Base de cadastro usada em todos os torneios. Marque aqui quem pode ser líder de grupo e quem é federado. Para trazer jogadores novos ou atualizar dados, importe uma planilha.</p>
+  const sel = S.selJog || (S.selJog = new Set()); const visiveis = lista.map(([k]) => k); const todosSel = visiveis.length > 0 && visiveis.every(k => sel.has(k));
+  return `${cab("Jogadores", "Cadastro usado em todos os torneios.", `<button class="btn ghost" data-act="exp-base" title="Baixar cadastro em Excel">${ic("download")}<span class="hide-sm">Excel</span></button><button class="btn" data-act="importar">${ic("upload")}Importar planilha</button><button class="btn pri" data-act="novo-jog">${ic("plus")}Adicionar jogador</button>`)}
   <div class="facts"><div class="fact"><strong class="num">${all.length}</strong><span>jogadores</span></div><div class="fact"><strong class="num">${nLid}</strong><span>com perfil de líder</span></div><div class="fact"><strong class="num">${nFed}</strong><span>federados</span></div><div class="fact"><strong class="num">${cidades().length}</strong><span>cidades e clubes</span></div></div>
-  ${pend.total ? `<div class="note warn"><b>${plural(pend.total, "cadastro precisa", "cadastros precisam")} de revisão.</b> ${pend.repetidos.length ? `${pend.repetidos.length} com ID repetido (o mesmo ID usado para pessoas diferentes). ` : ""}${pend.semData.length ? `${pend.semData.length} sem data de nascimento válida, o que impede calcular a categoria. ` : ""}${pend.semGenero.length ? `${pend.semGenero.length} sem gênero. ` : ""}${pend.semCidade.length ? `${pend.semCidade.length} sem cidade. ` : ""} <button class="btn sm" data-act="ver-pend">${f.pend ? "Mostrar todos" : "Mostrar só estes"}</button>${pend.repetidos.length ? ` <button class="btn sm" data-act="corrigir-ids">Corrigir IDs repetidos</button>` : ""}</div>` : ""}
-  <div class="bar">
+  ${pend.total ? `<div class="note warn row">${ic("alert")}<span class="nt"><b>${plural(pend.total, "cadastro precisa", "cadastros precisam")} de revisão.</b> ${pend.repetidos.length ? `${pend.repetidos.length} com ID repetido (o mesmo ID usado para pessoas diferentes). ` : ""}${pend.semData.length ? `${pend.semData.length} sem data de nascimento válida, o que impede calcular a categoria. ` : ""}${pend.semGenero.length ? `${pend.semGenero.length} sem gênero. ` : ""}${pend.semCidade.length ? `${pend.semCidade.length} sem cidade. ` : ""}</span><span class="na"><button class="btn sm" data-act="ver-pend">${f.pend ? "Mostrar todos" : "Mostrar só estes"}</button>${pend.repetidos.length ? ` <button class="btn sm" data-act="corrigir-ids">Corrigir IDs repetidos</button>` : ""}</span></div>` : ""}
+  <div class="bar filtros">
     <div class="grow"><input type="search" id="q-jog" placeholder="Buscar por nome, ID ou cidade" value="${esc(f.q)}" aria-label="Buscar jogador"></div>
-    <select id="f-cidade" aria-label="Cidade" style="width:auto"><option value="">Todas as cidades</option>${cidades().map(c => `<option ${f.cidade === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
+    <select id="f-cidade" aria-label="Cidade" style="width:auto"><option value="">Todas as cidades</option>${cidades().map(c => `<option value="${esc(c)}" ${f.cidade === c ? "selected" : ""}>${esc(tc(c, 1))}</option>`).join("")}</select>
     <select id="f-genero" aria-label="Gênero" style="width:auto"><option value="">Todos os gêneros</option><option value="M" ${f.genero === "M" ? "selected" : ""}>Masculino</option><option value="F" ${f.genero === "F" ? "selected" : ""}>Feminino</option></select>
     <select id="f-lider" aria-label="Líder" style="width:auto"><option value="">Líder: todos</option><option value="true" ${f.lider === "true" ? "selected" : ""}>Só líderes</option><option value="false" ${f.lider === "false" ? "selected" : ""}>Não líderes</option></select>
     <select id="f-fed" aria-label="Federado" style="width:auto"><option value="">Federado: todos</option><option value="true" ${f.federado === "true" ? "selected" : ""}>Só federados</option><option value="false" ${f.federado === "false" ? "selected" : ""}>Não federados</option></select>
   </div>
-  <div class="bar"><button class="btn pri" data-act="novo-jog">Adicionar jogador</button><button class="btn" data-act="importar">Importar planilha</button><button class="btn" data-act="exp-base">Baixar cadastro em Excel</button><span class="muted small" style="margin-left:auto">${lista.length === all.length ? "" : `Mostrando ${lista.length} de ${all.length}`}</span></div>
+  ${lista.length !== all.length ? `<p class="muted small cont">Mostrando ${lista.length} de ${all.length} jogadores</p>` : ""}
   ${all.length === 0 ? `<div class="panel empty"><p>Nenhum jogador cadastrado ainda.</p><p>Abra um arquivo de dados salvo antes, importe a planilha de cadastro (Excel ou CSV) ou adicione jogadores um a um.</p><div class="bar" style="justify-content:center">${Store.mode === "local" ? `<label class="btn pri">Abrir arquivo de dados<input type="file" id="abrir-dados2" accept=".json,application/json" hidden></label>` : ""}<button class="btn ${Store.mode === "local" ? "" : "pri"}" data-act="importar">Importar planilha</button></div></div>` : `
-  <div class="tw"><table class="t"><thead><tr><th>ID</th><th>Nome</th><th>Cidade</th><th class="c">Gên.</th><th class="hide-sm" title="Entre parênteses: idade no ano ${anoRef(t)} (ano menos ano de nascimento)">Nascimento (idade em ${anoRef(t)})</th>${t ? `<th class="c hide-sm">Cat.</th>` : ""}<th class="c">Líder</th><th class="c">Federado</th></tr></thead><tbody>
-  ${lista.map(([k, p]) => { const rep = pend.repetidos.includes(k); const idade = idadeNoTorneio(p, t); return `<tr class="${p.genero === "F" ? "f" : ""}">
-    <td class="num">${esc(p.codigo)}${rep ? ` <span class="tag bad" title="ID repetido">repetido</span>` : ""}</td>
-    <td><button class="linkish nm" data-act="edit-jog" data-k="${esc(k)}">${esc(p.nome)} ${esc(p.sobrenome)}</button></td>
-    <td>${esc(p.cidade) || `<span class="tag warn">falta</span>`}</td><td class="c">${esc(p.genero) || `<span class="tag warn">?</span>`}</td>
-    <td class="hide-sm num">${p.nascimento ? fmtDate(p.nascimento) + (idade !== null ? ` <span class="muted small">(${idade})</span>` : "") : `<span class="tag warn">falta</span>`}</td>
+  <div class="tw"><table class="t jog"><thead><tr><th class="cb"><input type="checkbox" id="sel-all" ${todosSel ? "checked" : ""} aria-label="Selecionar todos da lista"></th><th>ID</th><th>Nome</th><th>Cidade</th><th class="c">Gên.</th><th class="hide-sm">Nascimento</th><th class="r hide-sm" title="Ano do torneio (${anoRef(t)}) menos o ano de nascimento">Idade</th>${t ? `<th class="c hide-sm">Cat.</th>` : ""}<th class="c">Líder</th><th class="c">Federado</th></tr></thead><tbody>
+  ${lista.map(([k, p]) => { const rep = pend.repetidos.includes(k); const idade = idadeNoTorneio(p, t); return `<tr class="${p.genero === "F" ? "f" : ""}${sel.has(k) ? " selecionada" : ""}">
+    <td class="cb"><input type="checkbox" class="sel" data-k="${esc(k)}" ${sel.has(k) ? "checked" : ""} aria-label="Selecionar ${esc(nomeExib(p))}"></td>
+    <td class="id">${esc(p.codigo)}${rep ? ` <span class="tag bad" title="ID repetido">repetido</span>` : ""}</td>
+    <td><button class="linkish nm" data-act="edit-jog" data-k="${esc(k)}">${esc(nomeExib(p))}</button></td>
+    <td>${esc(tc(p.cidade, 1)) || `<span class="tag warn">falta</span>`}</td><td class="c">${esc(p.genero) || `<span class="tag warn">?</span>`}</td>
+    <td class="hide-sm num">${p.nascimento ? fmtDate(p.nascimento) : `<span class="tag warn">falta</span>`}</td><td class="r hide-sm num">${idade ?? ""}</td>
     ${t ? `<td class="c hide-sm">${esc(categoriaDe(p, t))}</td>` : ""}
-    <td class="c"><button class="yn ${p.lider ? "on" : "off"}" data-act="tog" data-f="lider" data-k="${esc(k)}" aria-pressed="${!!p.lider}" aria-label="Líder: ${p.lider ? "sim" : "não"}">${p.lider ? "Sim" : "Não"}</button></td>
-    <td class="c"><button class="yn ${p.federado ? "on" : "offbad"}" data-act="tog" data-f="federado" data-k="${esc(k)}" aria-pressed="${!!p.federado}" aria-label="Federado: ${p.federado ? "sim" : "não"}">${p.federado ? "Sim" : "Não"}</button></td></tr>`; }).join("")}
-  </tbody></table></div>`}`;
+    <td class="c">${togLider(k, p)}</td>
+    <td class="c"><button class="fed ${p.federado ? "on" : "off"}" data-act="tog" data-f="federado" data-k="${esc(k)}" aria-pressed="${!!p.federado}" title="${p.federado ? "Federado. Clique para marcar como não federado" : "Não federado. Clique para marcar como federado"}">${p.federado ? ic("check") + `<span class="sr">Federado</span>` : "Não federado"}</button></td></tr>`; }).join("")}
+  </tbody></table></div>
+  ${sel.size ? `<div class="bulk" role="region" aria-label="Ações em lote"><b>${plural(sel.size, "selecionado", "selecionados")}</b><button class="btn sm" data-act="bulk" data-f="lider" data-v="1">${ic("flag")}Marcar como líder</button><button class="btn sm" data-act="bulk" data-f="lider" data-v="0">Tirar líder</button><button class="btn sm" data-act="bulk" data-f="federado" data-v="1">${ic("check")}Federado</button><button class="btn sm" data-act="bulk" data-f="federado" data-v="0">Não federado</button><button class="btn sm ghost" data-act="bulk-limpar">Limpar seleção</button></div>` : ""}`}`;
 }
 function abrirJogador(key) {
   const p = key ? S.players[key] : { codigo: "", nome: "", sobrenome: "", genero: "", cidade: "", nascimento: "", lider: false, federado: true };
@@ -1758,6 +1922,16 @@ async function corrigirIds() {
   if (!(await confirmar(`Cada ID repetido fica com quem jogou mais torneios (ou, em empate, o primeiro em ordem alfabética). Os demais recebem um ID novo:\n\n${mudancas.map(m => `${m.nome}: ${m.de} → ${m.para}`).join("\n")}`, { titulo: "Corrigir IDs repetidos", ok: `Trocar ${plural(mudancas.length, "ID")}` }))) return;
   const n = { ...S.players }; mudancas.forEach(m => { n[m.k] = { ...n[m.k], codigo: m.para, atualizadoEm: new Date().toISOString() }; });
   await salvarBase(n); toast(`${plural(mudancas.length, "ID corrigido", "IDs corrigidos")}. Os impressos já usam os IDs novos.`);
+}
+function togLider(k, p) { return `<button class="lid ${p.lider ? "on" : ""}" data-act="tog" data-f="lider" data-k="${esc(k)}" aria-pressed="${!!p.lider}" aria-label="Pode ser líder: ${p.lider ? "sim" : "não"}" title="${p.lider ? "Pode ser líder de grupo. Clique para tirar" : "Clique para marcar como líder de grupo"}">${ic("flag")}</button>`; }
+async function aplicarLote(campo, valor) {
+  const sel = S.selJog || new Set(); if (!sel.size) return;
+  const n = { ...S.players }; let m = 0; const agora = new Date().toISOString();
+  sel.forEach(k => { if (n[k] && !!n[k][campo] !== valor) { n[k] = { ...n[k], [campo]: valor, atualizadoEm: agora }; m++; } });
+  S.selJog = new Set(); await salvarBase(n);
+  const nomes = { lider: valor ? "marcados como líder" : "sem perfil de líder", federado: valor ? "marcados como federados" : "marcados como não federados" };
+  toast(`${plural(m, "jogador", "jogadores")} ${nomes[campo]}.`);
+  if (campo === "lider" && T() && !estaTravado(T())) reagrupar(true);
 }
 /* ---- Importação ---- */
 let IMP = null;
@@ -1909,23 +2083,22 @@ function vInscricoes() {
   const naoFed = ins.filter(p => !p.federado); const semCat = ins.filter(p => !categoriaDe(p, t));
   const avisos = [];
   if (G && nL < G) avisos.push(`<b>Faltam líderes:</b> são ${G} grupos e só ${plural(nL, "inscrito tem", "inscritos têm")} perfil de líder. Marque mais líderes na lista ou na tela Jogadores. Sem isso, ${G - nL} ${G - nL === 1 ? "grupo fica" : "grupos ficam"} sem líder.`);
-  if (t.exigirFederado && naoFed.length) avisos.push(`<b>${plural(naoFed.length, "inscrito não é federado", "inscritos não são federados")}:</b> ${naoFed.slice(0, 8).map(p => esc(p.nome + " " + p.sobrenome)).join(", ")}${naoFed.length > 8 ? "…" : ""}`);
-  if (semCat.length) avisos.push(`<b>${plural(semCat.length, "inscrito sem categoria", "inscritos sem categoria")}</b> (falta data de nascimento ou gênero): ${semCat.slice(0, 8).map(p => esc(p.nome + " " + p.sobrenome)).join(", ")}`);
+  if (t.exigirFederado && naoFed.length) avisos.push(`<b>${plural(naoFed.length, "inscrito não é federado", "inscritos não são federados")}:</b> ${naoFed.slice(0, 8).map(p => esc(nomeExib(p))).join(", ")}${naoFed.length > 8 ? "…" : ""}`);
+  if (semCat.length) avisos.push(`<b>${plural(semCat.length, "inscrito sem categoria", "inscritos sem categoria")}</b> (falta data de nascimento ou gênero): ${semCat.slice(0, 8).map(p => esc(nomeExib(p))).join(", ")}`);
   const dif = (t.grupos || []).length ? diffInscricoes(t) : null;
-  return `<h1>Inscrições</h1>
-  <p class="lead">Marque quem vai jogar em “${esc(t.nome)}”. A categoria é calculada pela idade no ano do torneio.</p>
+  return `${cab("Inscrições", `Marque quem joga em “${esc(t.nome)}”. A categoria sai da idade no ano do torneio.`, `<button class="btn" data-act="importar">${ic("upload")}Importar lista de inscritos</button>`)}
   <div class="facts"><div class="fact"><strong class="num">${ins.length}</strong><span>inscritos</span></div><div class="fact"><strong class="num">${G}</strong><span>grupos de até ${t.porGrupo}</span></div><div class="fact"><strong class="num">${nL}</strong><span>líderes inscritos</span></div></div>
   <div class="cats">${todasCategorias(t).map(c => `<span class="cat"><b>${esc(c.nome)}</b> ${porCat[c.nome] || 0}</span>`).join("")}${porCat["Sem categoria"] ? `<span class="cat tag warn">Sem categoria ${porCat["Sem categoria"]}</span>` : ""}</div>
-  ${avisos.length ? `<div class="note warn"><ul style="margin:0">${avisos.map(a => `<li>${a}</li>`).join("")}</ul></div>` : ins.length ? `<div class="note ok">Tudo certo para sortear os grupos.</div>` : ""}
+  ${avisos.length ? `<div class="note warn row">${ic("alert")}<ul class="nt" style="margin:0">${avisos.map(a => `<li>${a}</li>`).join("")}</ul></div>` : ins.length ? `<div class="note ok">Tudo certo para sortear os grupos.</div>` : ""}
   ${dif ? `<p class="muted small">${estaTravado(t) ? `Os grupos estão travados: cada mudança aqui só encaixa ou retira o jogador dos grupos atuais.` : `Os grupos estão sendo refeitos ao acaso a cada mudança aqui.`} <button class="linkish" data-go="grupos">Ver grupos</button></p>` : ""}
-  <div class="bar"><div class="grow"><input type="search" id="q-ins" placeholder="Buscar por nome, ID ou cidade" value="${esc(f.q)}" aria-label="Buscar"></div>
+  <div class="bar filtros"><div class="grow"><input type="search" id="q-ins" placeholder="Buscar por nome, ID ou cidade" value="${esc(f.q)}" aria-label="Buscar"></div>
   <div class="seg"><label><input type="radio" name="i-m" value="todos" ${f.mostrar === "todos" ? "checked" : ""}>Todos</label><label><input type="radio" name="i-m" value="sim" ${f.mostrar === "sim" ? "checked" : ""}>Inscritos</label><label><input type="radio" name="i-m" value="nao" ${f.mostrar === "nao" ? "checked" : ""}>Não inscritos</label></div>
-  <select id="i-cid" style="width:auto" aria-label="Cidade"><option value="">Todas as cidades</option>${cidades().map(c => `<option ${f.cidade === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
-  <div class="bar"><button class="btn" data-act="ins-todos">Inscrever os ${lista.length} da lista</button><button class="btn" data-act="desins-todos">Retirar os ${lista.length} da lista</button><button class="btn ghost" data-act="importar">Importar lista de inscritos</button></div>
+  <select id="i-cid" style="width:auto" aria-label="Cidade"><option value="">Todas as cidades</option>${cidades().map(c => `<option value="${esc(c)}" ${f.cidade === c ? "selected" : ""}>${esc(tc(c, 1))}</option>`).join("")}</select></div>
+  <div class="bar"><button class="btn" data-act="ins-todos">Inscrever os ${lista.length} da lista</button><button class="btn" data-act="desins-todos">Retirar os ${lista.length} da lista</button></div>
   <div class="tw"><table class="t"><thead><tr><th class="c" style="width:56px">Joga</th><th>Nome</th><th>Cidade</th><th class="c" title="Ano do torneio menos o ano de nascimento">Idade em ${anoRef(t)}</th><th class="c">Cat.</th><th class="c">Líder</th><th class="c hide-sm">Federado</th></tr></thead><tbody>
-  ${lista.map(([k, p]) => `<tr class="${p.genero === "F" ? "f" : ""}"><td class="c"><input type="checkbox" class="ins" data-k="${esc(k)}" ${insc.has(k) ? "checked" : ""} aria-label="Inscrever ${esc(p.nome)}" style="width:24px;height:24px;accent-color:var(--grass)"></td>
-  <td class="nm">${esc(p.nome)} ${esc(p.sobrenome)} <span class="muted small num">${esc(p.codigo)}</span></td><td>${esc(p.cidade)}</td><td class="c num">${idadeNoTorneio(p, t) ?? `<span class="tag warn">?</span>`}</td><td class="c">${esc(categoriaDe(p, t)) || `<span class="tag warn">?</span>`}</td>
-  <td class="c"><button class="yn ${p.lider ? "on" : "off"}" data-act="tog" data-f="lider" data-k="${esc(k)}" aria-pressed="${!!p.lider}">${p.lider ? "Sim" : "Não"}</button></td><td class="c hide-sm">${p.federado ? "Sim" : `<span class="tag bad">Não</span>`}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">Nenhum jogador encontrado.</td></tr>`}
+  ${lista.map(([k, p]) => `<tr class="${p.genero === "F" ? "f" : ""}"><td class="c"><input type="checkbox" class="ins" data-k="${esc(k)}" ${insc.has(k) ? "checked" : ""} aria-label="Inscrever ${esc(tc(p.nome))}" style="width:20px;height:20px;accent-color:var(--pri)"></td>
+  <td class="nm">${esc(nomeExib(p))} <span class="id">${esc(p.codigo)}</span></td><td>${esc(tc(p.cidade, 1))}</td><td class="c num">${idadeNoTorneio(p, t) ?? `<span class="tag warn">?</span>`}</td><td class="c">${esc(categoriaDe(p, t)) || `<span class="tag warn">?</span>`}</td>
+  <td class="c">${togLider(k, p)}</td><td class="c hide-sm">${p.federado ? `<span class="fed on">${ic("check")}<span class="sr">Federado</span></span>` : `<span class="fed off">Não federado</span>`}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">Nenhum jogador encontrado.</td></tr>`}
   </tbody></table></div>`;
 }
 
@@ -1956,7 +2129,7 @@ function vGrupos() {
   <div class="legend"><span><i style="background:var(--surface);border:1px solid var(--line)"></i>1 grupo no buraco</span><span><i style="background:var(--surface);border:2px solid var(--flag)"></i>2 grupos no buraco (o -2 sai depois do -1)</span><span><i style="border:1px dashed var(--line)"></i>buraco livre</span></div>
   <div class="bar" style="margin-top:18px"><button class="btn pri" data-go="impressos">Gerar impressos</button><button class="btn" data-act="exp-grupos">Baixar grupos em Excel</button><label class="chk" style="margin-left:8px"><input type="checkbox" id="g-cid" ${t.evitarCidade ? "checked" : ""}> Evitar mesma cidade no grupo</label><button class="btn danger" data-act="sortear" style="margin-left:auto">Sortear de novo</button></div>
   <h2>Lista de grupos</h2>
-  <div class="groups">${gs.map(g => `<div class="gcard"><h4><span class="code">${esc(g.id)}</span><button class="btn sm ghost" data-act="ver-grupo" data-id="${esc(g.id)}">Editar</button></h4><ol>${g.jogadores.map(j => { const p = P(j.key, j.snap); return `<li class="${p.genero === "F" ? "f" : ""}">${esc(p.nome)} ${esc(p.sobrenome)} <span class="muted small">${esc(categoriaDe(p, t))}</span>${j.lider ? ` <span class="tag lider">líder</span>` : ""}</li>`; }).join("")}</ol></div>`).join("")}</div>`;
+  <div class="groups">${gs.map(g => `<div class="gcard"><h4><span class="code">${esc(g.id)}</span><button class="btn sm ghost" data-act="ver-grupo" data-id="${esc(g.id)}">Editar</button></h4><ol>${g.jogadores.map(j => { const p = P(j.key, j.snap); return `<li class="${p.genero === "F" ? "f" : ""}">${esc(nomeExib(p))} <span class="muted small">${esc(categoriaDe(p, t))}</span>${j.lider ? ` <span class="tag lider">líder</span>` : ""}</li>`; }).join("")}</ol></div>`).join("")}</div>`;
 }
 async function fazerSorteio() {
   const t = T(); if (!t) return;
@@ -1998,9 +2171,9 @@ function abrirGrupo(id) {
   const d = $("#dlg");
   d.innerHTML = `<div class="dlg-h"><h3>Grupo ${esc(g.id)} <span class="muted small">campo ${esc(g.campo)}, buraco ${g.buraco}${g.ordem > 1 ? ", sai em " + g.ordem + "º" : ""}</span></h3><button class="x" data-act="fechar" aria-label="Fechar">×</button></div>
   <div class="dlg-b"><div class="tw"><table class="t"><thead><tr><th>Jogador</th><th class="c">Cat.</th><th class="c">Líder</th><th>Mover para</th></tr></thead><tbody>
-  ${g.jogadores.map(j => { const p = P(j.key, j.snap); return `<tr class="${p.genero === "F" ? "f" : ""}"><td class="nm">${esc(p.nome)} ${esc(p.sobrenome)}<div class="muted small" style="font-weight:400">${esc(p.cidade)}${(S.players[j.key] || {}).lider ? ", perfil de líder" : ""}</div></td><td class="c">${esc(categoriaDe(p, t))}</td>
+  ${g.jogadores.map(j => { const p = P(j.key, j.snap); return `<tr class="${p.genero === "F" ? "f" : ""}"><td class="nm">${esc(nomeExib(p))}<div class="muted small" style="font-weight:400">${esc(tc(p.cidade, 1))}${(S.players[j.key] || {}).lider ? ", perfil de líder" : ""}</div></td><td class="c">${esc(categoriaDe(p, t))}</td>
   <td class="c">${j.lider ? `<span class="tag lider">líder</span>` : `<button class="btn sm" data-act="set-lider" data-g="${esc(g.id)}" data-k="${esc(j.key)}">Tornar líder</button>`}</td>
-  <td><select data-mover="${esc(j.key)}" data-g="${esc(g.id)}" aria-label="Mover ${esc(p.nome)}" style="min-height:36px;padding:4px 8px"><option value="">Fica aqui</option>${outros.map(o => `<option value="${esc(o.id)}">${esc(o.id)} (${o.jogadores.length})</option>`).join("")}</select></td></tr>`; }).join("")}
+  <td><select data-mover="${esc(j.key)}" data-g="${esc(g.id)}" aria-label="Mover ${esc(tc(p.nome))}" style="min-height:36px;padding:4px 8px"><option value="">Fica aqui</option>${outros.map(o => `<option value="${esc(o.id)}">${esc(o.id)} (${o.jogadores.length})</option>`).join("")}</select></td></tr>`; }).join("")}
   </tbody></table></div><p class="muted small">Trocar de grupo não muda o buraco de saída do grupo.</p></div>
   <div class="dlg-f"><button class="btn pri" data-act="fechar">Pronto</button></div>`;
   if (!d.open) d.showModal();
@@ -2074,10 +2247,12 @@ body{background:#ddd}#print-root{display:block}.sheet{margin:10px auto;box-shado
 async function baixarDocAtual() {
   const t = T(); const d = DOCS.find(x => x[0] === S.prevDoc); if (!t || !d) return;
   await baixar(`${t.nome} - ${d[1]}.html`.replace(/[\\/:*?"<>|]/g, "-"), docCompleto(gerarDoc(d[0], t), `${t.nome} - ${d[1]}`));
+  if (!t.impressoEm) patchTorneio(S.atual, { impressoEm: new Date().toISOString() });
 }
 async function baixarImpressao() {
   const t = T(); const nome = `${t.nome} - impressos.html`.replace(/[\\/:*?"<>|]/g, "-");
   await baixar(nome, docCompleto(htmlImpressao(), t.nome));
+  if (!t.impressoEm) patchTorneio(S.atual, { impressoEm: new Date().toISOString() });
 }
 async function baixar(filename, data) {
   let dl = null; try { dl = (window.hostApp && typeof window.hostApp.use === "function") ? await window.hostApp.use("downloads") : null; } catch (e) { dl = null; }
@@ -2168,18 +2343,18 @@ function gerarDoc(k, t) {
   }
   if (k === "tabela") {
     const gs = ordenarGruposLista(t.grupos);
-    return `<div class="sheet flow lst"><h5><span>${esc(t.nome)}</span><span>${fmtDate(t.datas?.[0])}</span></h5><table><thead><tr><th>Grupo</th><th>ID</th><th>Nome</th><th>Sobrenome</th><th class="c">Gên.</th><th>Cidade</th><th class="c">Cat.</th><th class="c">Líder</th></tr></thead><tbody>
+    return `<div class="sheet flow lst"><h5><span>${logoImpresso()}${esc(t.nome)}</span><span>${fmtDate(t.datas?.[0])}</span></h5><table><thead><tr><th>Grupo</th><th>ID</th><th>Nome</th><th>Sobrenome</th><th class="c">Gên.</th><th>Cidade</th><th class="c">Cat.</th><th class="c">Líder</th></tr></thead><tbody>
     ${gs.map(g => g.jogadores.map((j, i) => { const p = P(j.key, j.snap); return `<tr class="${i === 0 ? "gs" : ""} ${fc(p)}"><td><b>${i === 0 ? esc(g.id) : ""}</b></td><td>${esc(p.codigo)}</td><td>${esc(p.nome)}</td><td>${esc(p.sobrenome)}</td><td class="c">${esc(p.genero)}</td><td>${esc(p.cidade)}</td><td class="c">${esc(categoriaDe(p, t))}</td><td class="c">${j.lider ? "LÍDER" : ""}</td></tr>`; }).join("")).join("")}</tbody></table></div>`;
   }
   if (k === "alfabetica") {
     const js = jogadoresDoTorneio(t).sort((a, b) => byName(a.p, b.p));
-    return `<div class="sheet flow lst"><h5><span>${esc(t.nome)}: onde cada jogador começa</span><span>${fmtDate(t.datas?.[0])}</span></h5><table><thead><tr><th>Nome</th><th>Sobrenome</th><th>Cidade</th><th class="c">Cat.</th><th class="c">Campo de partida</th></tr></thead><tbody>
+    return `<div class="sheet flow lst"><h5><span>${logoImpresso()}${esc(t.nome)}: onde cada jogador começa</span><span>${fmtDate(t.datas?.[0])}</span></h5><table><thead><tr><th>Nome</th><th>Sobrenome</th><th>Cidade</th><th class="c">Cat.</th><th class="c">Campo de partida</th></tr></thead><tbody>
     ${js.map(j => `<tr class="${fc(j.p)}"><td><b>${esc(j.p.nome)}</b></td><td>${esc(j.p.sobrenome)}</td><td>${esc(j.p.cidade)}</td><td class="c">${esc(categoriaDe(j.p, t))}</td><td class="c"><b>${esc(j.g.id)}</b></td></tr>`).join("")}</tbody></table></div>`;
   }
   if (k === "premiacao") {
     const { porCat, linhas } = classificar(t, S.players, S.notas);
     const hio = listaHoleInOne(linhas);
-    return `<div class="sheet flow prz"><h5>${esc(t.nome)}: ${t.finalizado ? "resultado final" : "premiação"}</h5>${Object.entries(porCat).map(([c, arr]) => { const pr = arr.filter(l => l.pos && l.pos <= t.premiados); if (!pr.length) return ""; const byPos = {}; pr.forEach(l => (byPos[l.pos] = byPos[l.pos] || []).push(l)); return `<div class="cb"><table><tr><th>Categoria</th><th style="width:22mm">Colocação</th><th style="width:18mm">Total</th><th>Nome</th></tr>${Object.entries(byPos).map(([pos, ls], i) => `<tr>${i === 0 ? `<td class="catn" rowspan="${Object.keys(byPos).length}">${esc(c)}</td>` : ""}<td style="text-align:center;font-weight:700">${pos}º</td><td style="text-align:center">${ls[0].total}</td><td>${ls.map(l => esc(l.p.nome + " " + l.p.sobrenome)).join("<br>")}</td></tr>`).join("")}</table></div>`; }).join("")}
+    return `<div class="sheet flow prz"><h5>${logoImpresso()}${esc(t.nome)}: ${t.finalizado ? "resultado final" : "premiação"}</h5>${Object.entries(porCat).map(([c, arr]) => { const pr = arr.filter(l => l.pos && l.pos <= t.premiados); if (!pr.length) return ""; const byPos = {}; pr.forEach(l => (byPos[l.pos] = byPos[l.pos] || []).push(l)); return `<div class="cb"><table><tr><th>Categoria</th><th style="width:22mm">Colocação</th><th style="width:18mm">Total</th><th>Nome</th></tr>${Object.entries(byPos).map(([pos, ls], i) => `<tr>${i === 0 ? `<td class="catn" rowspan="${Object.keys(byPos).length}">${esc(c)}</td>` : ""}<td style="text-align:center;font-weight:700">${pos}º</td><td style="text-align:center">${ls[0].total}</td><td>${ls.map(l => esc(l.p.nome + " " + l.p.sobrenome)).join("<br>")}</td></tr>`).join("")}</table></div>`; }).join("")}
     ${(() => { const ra = classificarAgremiacoes(t, linhas); const top = ra.lista.filter(a => a.pos); if (!top.length) return ""; return `<div class="cb"><h4>Classificação por agremiação (${ra.modo === "melhores" ? `soma dos ${ra.N} melhores` : "média"})</h4><table><tr><th style="width:22mm">Colocação</th><th>Agremiação</th><th style="width:30mm">Pontuação</th></tr>${top.map(a => `<tr><td style="text-align:center;font-weight:700">${a.pos}º</td><td>${esc(a.nome)}</td><td style="text-align:center">${a.valor}</td></tr>`).join("")}</table></div>`; })()}
     ${hio.length ? `<div class="cb"><h4>Hole in one (${hio.length})</h4><table><tr><th>ID</th><th>Nome</th><th>Buraco</th></tr>${hio.map(({ l, b }) => `<tr><td>${esc(l.p.codigo)}</td><td>${esc(l.p.nome)} ${esc(l.p.sobrenome)}</td><td>${esc(b)}</td></tr>`).join("")}</table></div>` : ""}</div>`;
   }
@@ -2230,17 +2405,17 @@ function vAgrem(t) {
   return `<p class="muted small" style="margin-top:0">${regra} A agremiação é a cidade ou clube do cadastro. A regra pode ser mudada na tela Torneio.</p>
   <div class="bar"><button class="btn" data-act="baixar-agrem">Baixar classificação por agremiação</button></div>
   <div class="tw"><table class="t podium"><thead><tr><th class="c">Pos.</th><th>Agremiação</th><th class="r">Jogadores</th><th class="r">Com pontos</th><th class="r">${r.modo === "melhores" ? `Soma dos ${r.N} melhores` : "Média"}</th>${r.modo === "melhores" ? `<th class="r hide-sm">Média geral</th>` : ""}<th class="hide-sm">Melhor jogador</th><th class="r">HIO</th></tr></thead><tbody>
-  ${r.lista.map(a => `<tr class="${a.pos && a.pos <= 3 ? "prem" : ""}"><td class="c pos num">${a.pos ? a.pos + "º" : "–"}</td><td class="nm">${esc(a.nome)}${!a.completa && r.modo === "melhores" ? ` <span class="tag">incompleta</span>` : ""}${r.modo === "melhores" && a.contam.length ? `<div class="small muted" style="font-weight:400">${a.contam.map(x => esc(String(x.l.p.nome).split(" ")[0]) + " " + x.total).join(" · ")}</div>` : ""}</td><td class="r num">${a.jogadores}</td><td class="r num">${a.comPontos}</td><td class="r num"><b>${a.valor ?? ""}</b></td>${r.modo === "melhores" ? `<td class="r num hide-sm">${a.media ?? ""}</td>` : ""}<td class="hide-sm">${a.melhor ? esc(a.melhor.p.nome + " " + a.melhor.p.sobrenome) + ` <span class="muted small">${a.melhor.total}</span>` : ""}</td><td class="r num">${a.hio || ""}</td></tr>`).join("") || `<tr><td colspan="8" class="empty">Sem jogadores.</td></tr>`}
+  ${r.lista.map(a => `<tr class="${a.pos && a.pos <= 3 ? "prem" : ""}"><td class="c pos num">${a.pos ? a.pos + "º" : "–"}</td><td class="nm">${esc(tc(a.nome, 1))}${!a.completa && r.modo === "melhores" ? ` <span class="tag">incompleta</span>` : ""}${r.modo === "melhores" && a.contam.length ? `<div class="small muted" style="font-weight:400">${a.contam.map(x => esc(tc(String(x.l.p.nome).split(" ")[0])) + " " + x.total).join(" · ")}</div>` : ""}</td><td class="r num">${a.jogadores}</td><td class="r num">${a.comPontos}</td><td class="r num"><b>${a.valor ?? ""}</b></td>${r.modo === "melhores" ? `<td class="r num hide-sm">${a.media ?? ""}</td>` : ""}<td class="hide-sm">${a.melhor ? esc(nomeExib(a.melhor.p)) + ` <span class="muted small">${a.melhor.total}</span>` : ""}</td><td class="r num">${a.hio || ""}</td></tr>`).join("") || `<tr><td colspan="8" class="empty">Sem jogadores.</td></tr>`}
   </tbody></table></div>`;
 }
 function vHio(t) {
   const { linhas } = classificar(t, S.players, S.notas); const h = listaHoleInOne(linhas);
   const porBur = {}, porAg = {}; h.forEach(({ l, b }) => { porBur[b] = (porBur[b] || 0) + 1; const ag = l.p.cidade || "Sem agremiação"; porAg[ag] = (porAg[ag] || 0) + 1; });
   const err = linhas.filter(l => analisarHIO((S.notas[l.key] || {}).hio, t).invalidos.length);
-  return `${err.length ? `<div class="note bad"><b>Hole in one em formato errado:</b> ${err.map(l => esc(l.p.nome + " " + l.p.sobrenome) + " (“" + esc((S.notas[l.key] || {}).hio) + "”)").join(", ")}. Corrija em Lançar pontos (formato A-1).</div>` : ""}
+  return `${err.length ? `<div class="note bad"><b>Hole in one em formato errado:</b> ${err.map(l => esc(nomeExib(l.p)) + " (“" + esc((S.notas[l.key] || {}).hio) + "”)").join(", ")}. Corrija em Lançar pontos (formato A-1).</div>` : ""}
   <div class="facts"><div class="fact"><strong class="num">${h.length}</strong><span>${h.length === 1 ? "hole in one" : "holes in one"}</span></div><div class="fact"><strong class="num">${new Set(h.map(x => x.l.key)).size}</strong><span>jogadores</span></div><div class="fact"><strong class="num">${Object.keys(porBur).length}</strong><span>buracos diferentes</span></div></div>
   ${h.length ? `<div class="tw"><table class="t"><thead><tr><th>Buraco</th><th>Jogador</th><th>Agremiação</th><th class="c">Cat.</th><th class="c">Grupo</th><th class="c hide-sm">ID</th></tr></thead><tbody>
-  ${h.map(({ l, b }) => `<tr class="${l.p.genero === "F" ? "f" : ""}"><td><span class="tag lider">${esc(b)}</span></td><td class="nm">${esc(l.p.nome)} ${esc(l.p.sobrenome)}</td><td>${esc(l.p.cidade)}</td><td class="c">${esc(l.cat)}</td><td class="c">${esc(l.grupo)}</td><td class="c hide-sm num">${esc(l.p.codigo)}</td></tr>`).join("")}
+  ${h.map(({ l, b }) => `<tr class="${l.p.genero === "F" ? "f" : ""}"><td><span class="tag lider">${esc(b)}</span></td><td class="nm">${esc(nomeExib(l.p))}</td><td>${esc(tc(l.p.cidade, 1))}</td><td class="c">${esc(l.cat)}</td><td class="c">${esc(l.grupo)}</td><td class="c hide-sm num">${esc(l.p.codigo)}</td></tr>`).join("")}
   </tbody></table></div>
   <div class="row2" style="margin-top:16px"><div class="panel" style="margin:0"><b>Por buraco</b><div class="cats" style="margin-top:8px">${Object.entries(porBur).sort((a, b) => a[0].localeCompare(b[0], "pt-BR", { numeric: true })).map(([b, n]) => `<span class="cat"><b>${esc(b)}</b> ${n}</span>`).join("")}</div></div>
   <div class="panel" style="margin:0"><b>Por agremiação</b><div class="cats" style="margin-top:8px">${Object.entries(porAg).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([a, n]) => `<span class="cat"><b>${esc(a)}</b> ${n}</span>`).join("")}</div></div></div>` : `<div class="panel empty"><p>Nenhum hole in one lançado ainda. Lance em <b>Lançar pontos</b>, no formato do buraco (A-1).</p></div>`}`;
@@ -2299,10 +2474,10 @@ function vLancar(t) {
     if (!js.length) return "";
     return `<tr class="gsep"><td colspan="${4 + dias.length * (C.length + 1) + 2}">Grupo ${esc(g.id)}</td></tr>` + js.map(j => {
       const p = P(j.key, j.snap); const n = S.notas[j.key] || {}; const tt = totalDe(n, t);
-      return `<tr data-row="${esc(j.key)}" class="${p.genero === "F" ? "f" : ""}"><td class="l nm">${esc(p.nome)} ${esc(p.sobrenome)}</td><td>${esc(categoriaDe(p, t))}</td>
-      <td><input type="text" inputmode="numeric" ${t.finalizado ? "disabled" : ""} data-sc="h" value="${esc(n.h ?? "")}" aria-label="Handicap de ${esc(p.nome)}"></td>
-      ${dias.map(d => C.map((c, i) => `<td><input type="text" inputmode="numeric" ${t.finalizado ? "disabled" : ""} data-sc="d${d}:${i}" value="${esc((n["d" + d] || [])[i] ?? "")}" aria-label="${esc(p.nome)}, ${d}º dia, campo ${c}"></td>`).join("") + `<td class="sub num s${d}">${tt["s" + d] ?? ""}</td>`).join("")}
-      <td class="tot num">${tt.total ?? ""}</td><td>${(() => { const a = analisarHIO(n.hio, t); const err = a.invalidos.length > 0; return `<input type="text" class="hio${err ? " err" : ""}" ${t.finalizado ? "disabled" : ""} data-sc="hio" value="${esc(n.hio ?? "")}" placeholder="ex.: A-1, B-5" aria-label="Hole in one de ${esc(p.nome)}" aria-invalid="${err}" title="Formato do buraco: campo e número, ex.: A-1. Mais de um: separe por vírgula, ex.: A-1, B-5"><span class="hion num${err ? " err" : ""}">${err ? "use A-1" : a.validos.length > 1 ? "×" + a.validos.length : ""}</span>`; })()}</td></tr>`;
+      return `<tr data-row="${esc(j.key)}" class="${p.genero === "F" ? "f" : ""}"><td class="l nm">${esc(nomeExib(p))}</td><td>${esc(categoriaDe(p, t))}</td>
+      <td><input type="text" inputmode="numeric" ${t.finalizado ? "disabled" : ""} data-sc="h" value="${esc(n.h ?? "")}" aria-label="Handicap de ${esc(tc(p.nome))}"></td>
+      ${dias.map(d => C.map((c, i) => `<td><input type="text" inputmode="numeric" ${t.finalizado ? "disabled" : ""} data-sc="d${d}:${i}" value="${esc((n["d" + d] || [])[i] ?? "")}" aria-label="${esc(tc(p.nome))}, ${d}º dia, campo ${c}"></td>`).join("") + `<td class="sub num s${d}">${tt["s" + d] ?? ""}</td>`).join("")}
+      <td class="tot num">${tt.total ?? ""}</td><td>${(() => { const a = analisarHIO(n.hio, t); const err = a.invalidos.length > 0; return `<input type="text" class="hio${err ? " err" : ""}" ${t.finalizado ? "disabled" : ""} data-sc="hio" value="${esc(n.hio ?? "")}" placeholder="ex.: A-1, B-5" aria-label="Hole in one de ${esc(tc(p.nome))}" aria-invalid="${err}" title="Formato do buraco: campo e número, ex.: A-1. Mais de um: separe por vírgula, ex.: A-1, B-5"><span class="hion num${err ? " err" : ""}">${err ? "use A-1" : a.validos.length > 1 ? "×" + a.validos.length : ""}</span>`; })()}</td></tr>`;
     }).join("");
   }).join("");
   return `<div class="bar"><div class="grow"><input type="search" id="q-res" placeholder="Buscar jogador" value="${esc(f.q)}" aria-label="Buscar jogador"></div><select id="r-grupo" style="width:auto" aria-label="Grupo"><option value="">Todos os grupos</option>${gs.map(g => `<option ${f.grupo === g.id ? "selected" : ""}>${esc(g.id)}</option>`).join("")}</select></div>
@@ -2316,11 +2491,11 @@ function vClass(t) {
   const lanc = linhas.filter(l => l.total !== null).length; const hioTot = linhas.reduce((a, l) => a + l.hioN, 0); const hioJog = linhas.filter(l => l.hioN).length;
   const hioErr = linhas.filter(l => analisarHIO((S.notas[l.key] || {}).hio, t).invalidos.length);
   return `<div class="facts"><div class="fact"><strong class="num">${lanc}</strong><span>de ${linhas.length} jogadores com pontos</span></div><div class="fact"><strong class="num">${hioTot}</strong><span>${hioTot === 1 ? "hole in one" : "holes in one"}${hioJog ? ` (${plural(hioJog, "jogador", "jogadores")})` : ""}</span></div></div>
-  ${hioErr.length ? `<div class="note bad"><b>Hole in one em formato errado:</b> ${hioErr.map(l => esc(l.p.nome + " " + l.p.sobrenome) + " (“" + esc((S.notas[l.key] || {}).hio) + "”)").join(", ")}. Corrija em Lançar pontos usando o formato do buraco, como A-1. Esses lançamentos não entram na contagem.</div>` : ""}
+  ${hioErr.length ? `<div class="note bad"><b>Hole in one em formato errado:</b> ${hioErr.map(l => esc(nomeExib(l.p)) + " (“" + esc((S.notas[l.key] || {}).hio) + "”)").join(", ")}. Corrija em Lançar pontos usando o formato do buraco, como A-1. Esses lançamentos não entram na contagem.</div>` : ""}
   <div class="bar"><button class="btn pri" data-act="baixar-prem">Baixar premiação para imprimir</button><button class="btn" data-act="baixar-consolidado" title="Todos os torneios numa planilha só">Planilha consolidada de todos os torneios</button><button class="btn" data-act="exp-res">Baixar resultados em Excel</button></div>
   ${Object.entries(porCat).map(([c, arr]) => `<h2>${esc(c)} <span class="muted small">${plural(arr.length, "jogador", "jogadores")}</span></h2>
   <div class="tw"><table class="t podium"><thead><tr><th class="c">Pos.</th><th>Jogador</th><th class="hide-sm">Cidade</th><th class="c hide-sm">Grupo</th>${t.dias == 2 ? `<th class="r">1º dia</th><th class="r">2º dia</th>` : `<th class="r">Soma</th>`}<th class="r">HCP</th><th class="r">Total</th></tr></thead><tbody>
-  ${arr.map(l => `<tr class="${l.pos && l.pos <= t.premiados ? "prem" : ""} ${l.p.genero === "F" ? "f" : ""}"><td class="c pos num">${l.pos ? l.pos + "º" : "–"}</td><td class="nm">${esc(l.p.nome)} ${esc(l.p.sobrenome)}${l.hioN ? ` <span class="tag lider">${l.hioN > 1 ? l.hioN + " HIO" : "HIO"}: ${esc(l.hio)}</span>` : ""}</td><td class="hide-sm">${esc(l.p.cidade)}</td><td class="c hide-sm">${esc(l.grupo)}</td><td class="r num">${l.s1 ?? ""}</td>${t.dias == 2 ? `<td class="r num">${l.s2 ?? ""}</td>` : ""}<td class="r num">${l.h ?? ""}</td><td class="r num"><b>${l.total ?? ""}</b></td></tr>`).join("") || `<tr><td colspan="8" class="empty">Sem jogadores nesta categoria.</td></tr>`}
+  ${arr.map(l => `<tr class="${l.pos && l.pos <= t.premiados ? "prem" : ""} ${l.p.genero === "F" ? "f" : ""}"><td class="c pos num">${l.pos ? l.pos + "º" : "–"}</td><td class="nm">${esc(nomeExib(l.p))}${l.hioN ? ` <span class="tag lider">${l.hioN > 1 ? l.hioN + " HIO" : "HIO"}: ${esc(l.hio)}</span>` : ""}</td><td class="hide-sm">${esc(tc(l.p.cidade, 1))}</td><td class="c hide-sm">${esc(l.grupo)}</td><td class="r num">${l.s1 ?? ""}</td>${t.dias == 2 ? `<td class="r num">${l.s2 ?? ""}</td>` : ""}<td class="r num">${l.h ?? ""}</td><td class="r num"><b>${l.total ?? ""}</b></td></tr>`).join("") || `<tr><td colspan="8" class="empty">Sem jogadores nesta categoria.</td></tr>`}
   </tbody></table></div>`).join("")}`;
 }
 
@@ -2365,6 +2540,8 @@ document.addEventListener("focusout", e => {
 /* ============ Eventos ============ */
 let tBusca;
 document.addEventListener("click", e => {
+  const mn = document.querySelector("details.menu[open]");
+  if (mn && (!mn.contains(e.target) || e.target.closest(".mi:not(label)"))) mn.open = false;
   const go = e.target.closest("[data-go]"); if (go) { irPara(go.dataset.go); if ($("#dlg").open) $("#dlg").close(); return; }
   const el = e.target.closest("[data-act]"); if (!el) {
     const pv = e.target.closest("[data-prev]"); if (pv) { S.prevDoc = pv.dataset.prev; render(); return; }
@@ -2393,6 +2570,9 @@ document.addEventListener("click", e => {
     case "ins-todos": case "desins-todos": { const lista = $$("input.ins").map(i => i.dataset.k); const set = new Set(t.inscritos || []); lista.forEach(k => a === "ins-todos" ? set.add(k) : set.delete(k)); patchTorneio(S.atual, { inscritos: [...set] }, 300); render(); reagrupar(); break; }
     case "sortear": fazerSorteio(); break;
     case "salvar-dados": salvarArquivoDados(); break;
+    case "marca": abrirMarca(); break;
+    case "bulk": aplicarLote(el.dataset.f, el.dataset.v === "1"); break;
+    case "bulk-limpar": S.selJog = new Set(); render(); break;
     case "finalizar": finalizarTorneio(); break;
     case "reabrir": reabrirTorneio(); break;
     case "baixar-final": publicarFinal(false); break;
@@ -2440,6 +2620,8 @@ document.addEventListener("change", e => {
   if (el.name === "t-agm") { patchTorneio(S.atual, { agremModo: el.value }); render(); return; }
   if (el.id === "t-agn") { patchTorneio(S.atual, { agremN: Math.max(1, Math.min(20, +el.value || 4)) }); render(); return; }
   if (el.id === "abrir-dados" || el.id === "abrir-dados2") { if (el.files[0]) abrirArquivoDados(el.files[0]); el.value = ""; return; }
+  if (el.id === "sel-all") { const s = S.selJog || (S.selJog = new Set()); filtrarJogadores().forEach(([k]) => el.checked ? s.add(k) : s.delete(k)); render(); return; }
+  if (el.classList.contains("sel")) { const s = S.selJog || (S.selJog = new Set()); el.checked ? s.add(el.dataset.k) : s.delete(el.dataset.k); render(); return; }
   if (el.id === "f-cidade") { S.fJog.cidade = el.value; render(); return; }
   if (el.id === "f-genero") { S.fJog.genero = el.value; render(); return; }
   if (el.id === "f-lider") { S.fJog.lider = el.value; render(); return; }
@@ -2473,6 +2655,7 @@ async function iniciar() {
   let got = { base: false, cfg: false, tor: false };
   const pronto = () => { if (got.base && got.cfg && got.tor && S.carregando) { S.carregando = false; clearTimeout(timer); S.demora = false; if (!S.atual || !S.torneios[S.atual]) { const ids = Object.keys(S.torneios); if (ids.length) definirAtual(ids[0]); } else assinarPlacar(); render(); if (Store.mode === "local") iniciarVinculo(); } };
   Store.watchDoc(BASE_DOC, (d, md) => { S.players = (d && d.jogadores) || {}; if (!md || !md.fromCache) got.base = true; pronto(); if (!S.carregando && !$("#dlg").open) render(); }, e => { onDbErr(e); got.base = true; pronto(); });
+  Store.watchDoc("config/marca", d => { S.marca = d || {}; if (S.marca.semLogo) S.marcaCfgLogo = ""; renderTop(); }, () => { });
   Store.watchDoc("config/app", (d, md) => { const novo = d && d.atual; if (!md || !md.fromCache) got.cfg = true; if (novo && novo !== S.atual) { S.atual = novo; if (!S.carregando) assinarPlacar(); } pronto(); if (!S.carregando) render(); }, e => { onDbErr(e); got.cfg = true; pronto(); });
   Store.watchCol("torneios", (docs, md) => { const m = {}; docs.forEach(d => { const { id, ...rest } = d; m[id] = { ...rest, ...(pendTorneio[id] || {}) }; }); S.torneios = m; if (!md || !md.fromCache) got.tor = true; pronto(); if (!S.carregando && !$("#dlg").open) render(); }, e => { onDbErr(e); got.tor = true; pronto(); });
 }
