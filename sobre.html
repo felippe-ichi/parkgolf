@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torneios de Park Golf</title>
+<meta name="description" content="Sistema para organizar torneios de park golf: cadastro de jogadores, sorteio de grupos, impressos, resultados e classificação, com os dados no Google Drive da organização.">
+<link rel="icon" href="icone-192.png"><link rel="stylesheet" href="paginas.css">
+<script src="config.js"></script></head>
+<body>
+<header class="topo"><div class="in"><a class="marca" href="sobre.html"><img src="icone-192.png" alt="">Torneios de Park Golf</a><nav><a href="./">Abrir o app</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a></nav></div></header>
+<main class="larga">
+  <section class="hero">
+    <div>
+      <h1>Organize torneios de park golf do cadastro à premiação.</h1>
+      <p class="sub">Cadastro de jogadores, inscrições, sorteio de grupos por campo e buraco, cartões, crachás, marcadores e súmulas prontos para imprimir, lançamento de pontos e classificação por categoria e por agremiação.</p>
+      <div class="acoes"><a class="btn" href="./">Abrir o app</a><a class="btn sec" href="privacidade.html">Como tratamos os dados</a></div>
+    </div>
+    <div class="quadro" aria-hidden="true">
+      <div class="linha"><span>Jogadores cadastrados</span><b>365</b></div>
+      <div class="linha"><span>Grupos sorteados</span><b>46</b></div>
+      <div class="linha"><span>Saída do grupo</span><span class="tag">A1-1</span></div>
+      <div class="linha"><span>Classificação</span><b>M1 · M2 · M3 · F1 · F2 · F3</b></div>
+      <div class="linha"><span>Resultados</span><b>no Google Drive</b></div>
+    </div>
+  </section>
+  <section class="grid">
+    <div class="card"><h3>Cadastro e inscrições</h3><p>Importe planilhas, marque líderes e federados, e acompanhe as categorias por idade.</p></div>
+    <div class="card"><h3>Sorteio de grupos</h3><p>Um líder por grupo, mínimo de 3 jogadores e distribuição equilibrada entre campos e buracos.</p></div>
+    <div class="card"><h3>Impressos prontos</h3><p>Cartões, crachás, marcadores, súmulas, tabela de grupos e premiação em A4.</p></div>
+    <div class="card"><h3>Resultados na hora</h3><p>Pontos por campo, classificação por categoria e por agremiação, e tabela de hole in one.</p></div>
+    <div class="card"><h3>Seus dados, seu Drive</h3><p>Entre com a conta Google da organização. Planilhas e cópias de segurança ficam numa pasta do seu Drive.</p></div>
+    <div class="card"><h3>Funciona sem internet</h3><p>Instale como aplicativo no computador, tablet ou celular. As alterações sincronizam quando a conexão voltar.</p></div>
+  </section>
+  <p class="nota">O aplicativo acessa apenas os arquivos que ele mesmo cria no Google Drive da organização. Nenhum dado de jogador é enviado para servidores do fornecedor. Saiba mais na <a href="privacidade.html">política de privacidade</a>.</p>
+</main>
+<footer><div class="in"><span id="rodape">Torneios de Park Golf</span><span><a href="privacidade.html">Política de privacidade</a> · <a href="termos.html">Termos de uso</a></span></div></footer>
+<script>
+var c = window.PG_CONFIG || {};
+if (c.responsavel || c.contato) document.getElementById("rodape").textContent = "Torneios de Park Golf" + (c.responsavel ? " · " + c.responsavel : "") + (c.contato ? " · " + c.contato : "");
+</script>
+</body></html>

@@ -49,6 +49,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 img{max-width:100%}
+a{color:var(--pri)}
 .num{font-variant-numeric:tabular-nums}
 
 /* ===== Estrutura: barra lateral + conteúdo ===== */
@@ -318,6 +319,10 @@ button.fed:hover{background:var(--surface-3)}
 .mk-prev{width:84px;height:84px;border:1px dashed var(--line-2);border-radius:var(--r-md);display:grid;place-items:center;background:#fff;overflow:hidden}
 .mk-prev img{max-width:76px;max-height:76px;object-fit:contain}
 .sheet .plogo{height:11mm;width:auto;vertical-align:middle;margin-right:3mm}
+.versao{text-align:center;margin-top:8px;font-size:12px}
+.versao .linkish{color:var(--side-muted);font-weight:500}
+.versao .amb{background:var(--flag);color:var(--flag-ink);border-radius:4px;padding:0 5px;font-weight:700}
+.nov ul{margin:4px 0 12px;padding-left:20px}
 #print-root{display:none}
 
 /* Telas menores: barra lateral vira barra superior */
@@ -528,7 +533,7 @@ table.mk-t{flex:1;border-collapse:collapse;table-layout:fixed;width:100%}
   <button class="brand" id="brand" data-act="marca" title="Identidade da organização"></button>
   <div class="tsel"><label for="tsel">Torneio atual</label><select id="tsel"></select><div class="tinfo" id="tinfo"></div></div>
   <nav class="nav" id="steps" aria-label="Etapas do torneio"></nav>
-  <div class="side-foot"><div class="sync"><div class="status" id="status" role="status"></div></div><div class="dados" id="dados"></div><button class="sbtn quiet" id="instalar" hidden><svg class="i" aria-hidden="true"><use href="#i-install"/></svg>Instalar aplicativo</button></div>
+  <div class="side-foot"><div class="sync"><div class="status" id="status" role="status"></div></div><div class="dados" id="dados"></div><button class="sbtn quiet" id="instalar" hidden><svg class="i" aria-hidden="true"><use href="#i-install"/></svg>Instalar aplicativo</button><div class="versao" id="versao"></div></div>
 </aside>
 <main id="main" tabindex="-1"></main>
 </div>
@@ -539,6 +544,10 @@ table.mk-t{flex:1;border-collapse:collapse;table-layout:fixed;width:100%}
 <script>
 const STANDALONE = true;
 "use strict";
+/* Ambiente: produção ("") ou outro nome (ex.: "teste"). Separa os dados guardados no navegador e a pasta do Drive. */
+const AMB = String(((typeof window !== "undefined" && window.PG_CONFIG) || {}).ambiente || "").replace(/[^a-z0-9-]/gi, "");
+const SUF = AMB ? "-" + AMB : "";
+const PGM = "pgmeta" + SUF + ":";
 /* ============ Utilitários ============ */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -569,14 +578,14 @@ const Store = {
   /* Modo local: dados em memória, gravados no banco do navegador (IndexedDB, centenas de MB).
      Na primeira abertura, traz o que estava no armazenamento antigo (localStorage, ~5 MB). */
   mem: {}, idb: null, idbOk: false, pendentes: 0,
-  _idbAbrir() { return new Promise((res, rej) => { const r = indexedDB.open("pg-dados", 1); r.onupgradeneeded = () => r.result.createObjectStore("docs"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  _idbAbrir() { return new Promise((res, rej) => { const r = indexedDB.open("pg-dados" + SUF, 1); r.onupgradeneeded = () => r.result.createObjectStore("docs"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
   async _carregarLocal() {
     try {
       this.idb = await this._idbAbrir();
       const tudo = await new Promise((res, rej) => { const out = {}; const rq = this.idb.transaction("docs").objectStore("docs").openCursor(); rq.onsuccess = () => { const cur = rq.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } else res(out); }; rq.onerror = () => rej(rq.error); });
       this.mem = tudo; this.idbOk = true;
       /* Migração do armazenamento antigo */
-      const antigos = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("pg:")) antigos.push(k); } } catch (e) { }
+      const antigos = []; if (!AMB) try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("pg:")) antigos.push(k); } } catch (e) { }
       if (antigos.length) {
         if (!Object.keys(this.mem).length) antigos.forEach(k => { try { this.mem[k.slice(3)] = JSON.parse(localStorage.getItem(k)); } catch (e) { } });
         await this._gravarVarios(Object.entries(this.mem).filter(([p]) => antigos.includes("pg:" + p)));
@@ -603,7 +612,7 @@ const Store = {
   _lsGet(path) { return this.mem[path] ?? null; },
   _lsSet(path, v) {
     if (v === null) delete this.mem[path]; else this.mem[path] = v;
-    if (path !== "config/app") { try { localStorage.setItem("pgmeta:alterado", String(Math.max(Date.now(), (+localStorage.getItem("pgmeta:salvo") || 0) + 1))); } catch (e) { } if (typeof aoAlterarLocal === "function") aoAlterarLocal(); }
+    if (path !== "config/app") { try { localStorage.setItem(PGM + "alterado", String(Math.max(Date.now(), (+localStorage.getItem(PGM + "salvo") || 0) + 1))); } catch (e) { } if (typeof aoAlterarLocal === "function") aoAlterarLocal(); }
     this._gravarVarios([[path, v]]);
   },
   _emit(path) {
@@ -1056,7 +1065,7 @@ const GDRIVE = (() => {
   const API = "https://www.googleapis.com/drive/v3", UP = "https://www.googleapis.com/upload/drive/v3";
   const PASTA_MIME = "application/vnd.google-apps.folder";
   const cfg = () => window.PG_CONFIG || {};
-  let tok = null; try { tok = JSON.parse(localStorage.getItem("pg-gtoken") || "null"); } catch (e) { }
+  let tok = null; try { tok = JSON.parse(localStorage.getItem("pg-gtoken" + SUF) || "null"); } catch (e) { }
   const valido = (folga) => !!(tok && tok.exp > Date.now() + (folga || 60000));
   const erro = (name, msg) => Object.assign(new Error(msg || name), { name });
 
@@ -1076,13 +1085,13 @@ const GDRIVE = (() => {
     pedindo = new Promise((res, rej) => {
       const client = google.accounts.oauth2.initTokenClient({
         client_id: cfg().googleClientId, scope: SCOPE, prompt: "",
-        hint: localStorage.getItem("pg-gemail") || undefined,
+        hint: localStorage.getItem("pg-gemail" + SUF) || undefined,
         callback: r => {
           pedindo = null;
           if (!r || r.error) return rej(erro("NotAllowedError", r && r.error));
           if (google.accounts.oauth2.hasGrantedAllScopes && !google.accounts.oauth2.hasGrantedAllScopes(r, "https://www.googleapis.com/auth/drive.file")) return rej(erro("NotAllowedError", "Acesso ao Drive não concedido"));
           tok = { t: r.access_token, exp: Date.now() + (+r.expires_in || 3600) * 1000 };
-          try { localStorage.setItem("pg-gtoken", JSON.stringify(tok)); } catch (e) { }
+          try { localStorage.setItem("pg-gtoken" + SUF, JSON.stringify(tok)); } catch (e) { }
           res(tok);
         },
         error_callback: e => { pedindo = null; rej(erro("NotAllowedError", e && e.type)); }
@@ -1104,7 +1113,7 @@ const GDRIVE = (() => {
     let r;
     try { r = await fetch(url, { ...opt, headers: { ...(opt.headers || {}), Authorization: "Bearer " + tok.t } }); }
     catch (e) { throw erro("NetworkError", "Sem conexão"); }
-    if (r.status === 401) { tok = null; try { localStorage.removeItem("pg-gtoken"); } catch (e) { } throw erro("NotAllowedError", "Autorização vencida"); }
+    if (r.status === 401) { tok = null; try { localStorage.removeItem("pg-gtoken" + SUF); } catch (e) { } throw erro("NotAllowedError", "Autorização vencida"); }
     if (r.status === 404) throw erro("NotFoundError", url);
     if (!r.ok) throw erro("DriveError", `Drive ${r.status}: ${(await r.text()).slice(0, 200)}`);
     return r;
@@ -1198,17 +1207,17 @@ const GDRIVE = (() => {
   async function escolherPasta() {
     await pedirToken();
     let email = "";
-    try { email = (await json("https://www.googleapis.com/oauth2/v3/userinfo")).email || ""; localStorage.setItem("pg-gemail", email); } catch (e) { }
-    const nome = cfg().nomePasta || "Park Golf";
-    const q = encodeURIComponent(`mimeType='${PASTA_MIME}' and trashed=false and appProperties has { key='pgapp' and value='pasta' }`);
+    try { email = (await json("https://www.googleapis.com/oauth2/v3/userinfo")).email || ""; localStorage.setItem("pg-gemail" + SUF, email); } catch (e) { }
+    const nome = cfg().nomePasta || (AMB ? `Park Golf (${AMB})` : "Park Golf");
+    const q = encodeURIComponent(`mimeType='${PASTA_MIME}' and trashed=false and appProperties has { key='pgapp' and value='${AMB ? "pasta-" + AMB : "pasta"}' }`);
     const r = await json(`${API}/files?q=${q}&fields=files(${CAMPOS})&spaces=drive&orderBy=createdTime`);
     let f = (r.files || [])[0];
-    if (!f) f = await criarPasta(nome, "root", { pgapp: "pasta" });
+    if (!f) f = await criarPasta(nome, "root", { pgapp: AMB ? "pasta-" + AMB : "pasta" });
     return pasta({ id: f.id, name: f.name, email });
   }
   function sair() {
     try { if (tok && window.google && google.accounts) google.accounts.oauth2.revoke(tok.t, () => { }); } catch (e) { }
-    tok = null; try { localStorage.removeItem("pg-gtoken"); } catch (e) { }
+    tok = null; try { localStorage.removeItem("pg-gtoken" + SUF); } catch (e) { }
   }
   return { pasta, escolherPasta, sair, pedirToken };
 })();
@@ -1283,7 +1292,7 @@ function onDbErr(e) { if (e && e.code === "revoked") toast("O acesso a estes dad
 
 
 /* ============ Arquivo de dados (cópia de segurança e troca entre computadores) ============ */
-function metaNum(k) { try { return +localStorage.getItem("pgmeta:" + k) || 0; } catch (e) { return 0; } }
+function metaNum(k) { try { return +localStorage.getItem(PGM + k) || 0; } catch (e) { return 0; } }
 function alteradoSemSalvar() { return Store.mode === "local" && metaNum("alterado") > metaNum("salvo"); }
 async function coletarDados() {
   const docs = {};
@@ -1314,7 +1323,7 @@ async function salvarArquivoDados() {
     const d = await coletarDados(); const n = new Date();
     const carimbo = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")} ${String(n.getHours()).padStart(2, "0")}h${String(n.getMinutes()).padStart(2, "0")}`;
     await baixar(`Park Golf - dados - ${carimbo}.json`, JSON.stringify(d));
-    try { localStorage.setItem("pgmeta:salvo", String(Date.now())); } catch (e) { }
+    try { localStorage.setItem(PGM + "salvo", String(Date.now())); } catch (e) { }
     renderTop();
   } catch (e) { console.error(e); toast("Não foi possível gerar o arquivo de dados."); }
 }
@@ -1334,8 +1343,8 @@ async function abrirArquivoDados(file) {
 async function carregarDados(d, paraVinculado) {
   const docs = migrarDados(d).docs;
   const marca = Date.parse(d.salvoEm || "") || Date.now();
-  localStorage.setItem("pgmeta:salvo", String(marca)); localStorage.setItem("pgmeta:alterado", String(paraVinculado ? marca + 1 : marca));
-  try { sessionStorage.setItem("pg:carregado", String(d.salvoEm || "")); } catch (e) { }
+  localStorage.setItem(PGM + "salvo", String(marca)); localStorage.setItem(PGM + "alterado", String(paraVinculado ? marca + 1 : marca));
+  try { sessionStorage.setItem("pg:carregado" + SUF, String(d.salvoEm || "")); } catch (e) { }
   await Store.substituirTudo(docs);
   Vinc.recarregando = true; location.reload();
 }
@@ -1362,7 +1371,7 @@ function avisar(msg, titulo) {
   });
 }
 const Vinc = { handle: null, nome: "", estado: "nenhum", ultimo: 0, timer: null, gravando: false, denovo: false, recarregando: false, xlsxAviso: false };
-function idbAbrir() { return new Promise((res, rej) => { const r = indexedDB.open("pg-vinculo", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+function idbAbrir() { return new Promise((res, rej) => { const r = indexedDB.open("pg-vinculo" + SUF, 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 async function idbGet(k) { try { const db = await idbAbrir(); return await new Promise(res => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
 async function idbSet(k, v) { try { const db = await idbAbrir(); await new Promise(res => { const tx = db.transaction("kv", "readwrite"); if (v === null) tx.objectStore("kv").delete(k); else tx.objectStore("kv").put(v, k); tx.oncomplete = res; tx.onerror = res; }); } catch (e) { } }
 const hora = ms => new Date(ms).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
@@ -1402,7 +1411,7 @@ async function sincronizarAoConectar() {
   if (d === "invalido") { Vinc.estado = "erro"; renderTop(); toast(`O arquivo “${NOME_DADOS}” da pasta não é um arquivo de dados válido.`); return; }
   const arqT = d && d.salvoEm ? Date.parse(d.salvoEm) : 0; const localT = metaNum("salvo");
   const temLocal = Object.keys(S.players).length + Object.keys(S.torneios).length > 0;
-  let jaCarregado = ""; try { jaCarregado = sessionStorage.getItem("pg:carregado") || ""; } catch (e) { }
+  let jaCarregado = ""; try { jaCarregado = sessionStorage.getItem("pg:carregado" + SUF) || ""; } catch (e) { }
   if (d && arqT > localT + 1000 && jaCarregado !== String(d.salvoEm || "")) {
     if (!temLocal || !alteradoSemSalvar()) { toast("Carregando os dados mais novos da pasta…"); carregarDados(d, false); return; }
     const usarArq = await confirmar(`A pasta “${Vinc.nome}” tem dados mais novos, salvos em ${hora(arqT)}, provavelmente em outro computador. Este computador também tem alterações que ainda não foram para a pasta.\n\nUsar os dados da pasta substitui as alterações deste computador. Cancelar mantém as deste computador e regrava a pasta com elas.`, { titulo: "Dados diferentes", ok: "Usar os da pasta" });
@@ -1436,13 +1445,13 @@ async function gravarVinculado() {
     const d = await coletarDados();
     await escreverArquivo(Vinc.handle, NOME_DADOS, JSON.stringify(d));
     Vinc.offline = false;
-    localStorage.setItem("pgmeta:salvo", String(Date.parse(d.salvoEm))); Vinc.ultimo = Date.now();
+    localStorage.setItem(PGM + "salvo", String(Date.parse(d.salvoEm))); Vinc.ultimo = Date.now();
     try {
       await escreverArquivo(Vinc.handle, NOME_XLSX, await gerarConsolidado(d));
       /* Uma planilha por torneio, com o nome do torneio; na primeira gravação, todos; depois, o atual */
       const ids = Object.keys(S.torneios).filter(id => (S.torneios[id].grupos || []).length && (!Vinc.jaGravouTodos || id === S.atual));
       for (const id of ids) {
-        const nome = nomeArquivoTorneio(S.torneios[id]); const chave = "pgmeta:arq:" + id; const antigo = localStorage.getItem(chave);
+        const nome = nomeArquivoTorneio(S.torneios[id]); const chave = PGM + "arq:" + id; const antigo = localStorage.getItem(chave);
         await escreverArquivo(Vinc.handle, nome, await gerarConsolidado(d, id));
         if (antigo && antigo !== nome) { try { await Vinc.handle.removeEntry(antigo); } catch (e) { } }
         localStorage.setItem(chave, nome);
@@ -1506,7 +1515,7 @@ async function vincularPasta() {
   }
   Vinc.handle = dir; Vinc.nome = dir.name; Vinc.estado = "conectado"; await idbSet("pasta", dir); await idbSet("arquivo", null);
   $("#dlg").close();
-  if (usarPasta) { if (d._origem && d._origem !== NOME_DADOS) try { sessionStorage.setItem("pg:origem", d._origem); } catch (e) { } carregarDados(d, d._origem && d._origem !== NOME_DADOS); }
+  if (usarPasta) { if (d._origem && d._origem !== NOME_DADOS) try { sessionStorage.setItem("pg:origem" + SUF, d._origem); } catch (e) { } carregarDados(d, d._origem && d._origem !== NOME_DADOS); }
   else { await gravarVinculado(); if (Vinc.estado === "conectado") toast(`Pronto: dados e planilha consolidada agora são gravados na pasta “${dir.name}”.`); }
 }
 /* Versão hospedada: entra com a conta Google e usa a pasta "Park Golf" criada pelo app no Drive */
@@ -1729,6 +1738,7 @@ function renderTop() {
     acoes = menu(`${planilha}<button class="mi" data-act="salvar-dados" title="Baixa todos os dados num arquivo que abre na versão independente">${ic("save")}Baixar dados</button>${marcaBtn}`);
   }
   $("#status").innerHTML = st ? `<span class="dot ${cls}"></span><span>${st}</span>` : "";
+  const vs = $("#versao"); if (vs) vs.innerHTML = `<button class="linkish" data-act="sobre">Versão ${APP_VERSAO}${AMB ? ` · <span class="amb">${esc(AMB)}</span>` : ""}</button>`;
   const dd = $("#dados"); if (dd) { const aberto = !!dd.querySelector("details[open]"); dd.innerHTML = acoes; if (aberto) { const m = dd.querySelector("details"); if (m) m.open = true; } }
 }
 function render() {
@@ -1746,6 +1756,20 @@ function semTorneio(msg) { return `<div class="panel empty"><p>${msg || "Crie um
 
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
 
+/* ============ Versão ============ */
+const APP_VERSAO = "1.0.0";
+const NOVIDADES = [
+  ["1.0.0", "02/12/2026", ["Primeira versão para uso oficial.", "Nomes em maiúsculas e minúsculas na tela, ícones e novo cabeçalho das páginas.", "Líder e federado mais discretos, com marcação em lote.", "Identidade da organização (nome e logo) na tela e nos impressos.", "Classificação por agremiação, tabela de hole in one e finalização do torneio com resultados no Google Drive.", "Login com Google, uso sem internet e aplicativo instalável."]]
+];
+function abrirSobre() {
+  const d = $("#dlg"); const cfg = window.PG_CONFIG || {};
+  const links = GD ? `<p class="small" style="margin:12px 0 0"><a href="sobre.html" target="_blank" rel="noopener">Sobre o app</a> · <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a> · <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a></p>` : "";
+  d.innerHTML = `<div class="dlg-h"><h3>Torneios de Park Golf <span class="muted small">versão ${APP_VERSAO}${AMB ? ` · ambiente ${esc(AMB)}` : ""}</span></h3><button type="button" class="x" data-act="fechar" aria-label="Fechar">×</button></div>
+  <div class="dlg-b"><h3 style="margin-top:0">Novidades</h3>${NOVIDADES.map(([v, dt, it]) => `<div class="nov"><b>Versão ${v}</b> <span class="muted small">${dt}</span><ul>${it.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
+  ${cfg.contato ? `<p class="small">Suporte: <a href="mailto:${esc(cfg.contato)}">${esc(cfg.contato)}</a></p>` : ""}${links}</div>
+  <div class="dlg-f"><button type="button" class="btn pri" data-act="fechar">Fechar</button></div>`;
+  d.showModal();
+}
 /* ============ Apresentação ============ */
 /* Nomes em maiúsculas e minúsculas na tela (o cadastro e os impressos ficam como estão) */
 const CONECT = new Set(["DE", "DA", "DO", "DAS", "DOS", "E", "DI", "DU", "DEL", "VAN", "VON", "Y"]);
@@ -1788,12 +1812,20 @@ const ICONE_ETAPA = { jogadores: "users", torneio: "calendar", inscricoes: "chec
 S.marca = {}; S.marcaCfgLogo = "";
 function marcaAtual() {
   const c = (window.PG_CONFIG || {}).marca || {};
-  return { nome: S.marca.nome ?? c.nome ?? "", logo: S.marca.logo || S.marcaCfgLogo || "", impressos: S.marca.impressos !== false };
+  return { nome: S.marca.nome ?? c.nome ?? "", logo: S.marca.logo || (S.marca.semLogo ? "" : S.marcaCfgLogo) || "", impressos: S.marca.impressos !== false };
 }
 (async () => {
   const c = (window.PG_CONFIG || {}).marca || {}; if (!c.logo) return;
-  try { const b = await (await fetch(c.logo)).blob(); S.marcaCfgLogo = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); renderTop(); } catch (e) { }
+  try { const b = await (await fetch(c.logo)).blob(); S.marcaCfgLogo = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); renderTop(); migrarMarca(); } catch (e) { }
 })();
+/* A identidade padrão do config.js passa a ficar guardada nos dados (e no Drive),
+   para que o config.js possa ficar genérico e servir a várias organizações */
+function migrarMarca() {
+  const c = (window.PG_CONFIG || {}).marca || {};
+  if (S.carregando || !(c.nome || S.marcaCfgLogo) || S.marca.nome !== undefined || S.marca.logo || S.marca.semLogo) return;
+  S.marca = { nome: c.nome || "", logo: S.marcaCfgLogo || "", semLogo: false, impressos: true };
+  Store.set("config/marca", S.marca).catch(() => { });
+}
 function logoImpresso() { const m = marcaAtual(); return m.logo && m.impressos ? `<img class="plogo" src="${esc(m.logo)}" alt="">` : ""; }
 function abrirMarca() {
   const m = marcaAtual(); let logo = m.logo; const d = $("#dlg");
@@ -1817,8 +1849,7 @@ function abrirMarca() {
     img.onerror = () => toast("Não foi possível ler esta imagem."); img.src = URL.createObjectURL(f);
   };
   $("#mk-ok").onclick = async () => {
-    S.marca = { nome: $("#mk-nome").value.trim(), logo: logo === S.marcaCfgLogo ? "" : logo, semLogo: !logo, impressos: $("#mk-imp").checked };
-    if (!logo) S.marcaCfgLogo = "";
+    S.marca = { nome: $("#mk-nome").value.trim(), logo: logo || "", semLogo: !logo, impressos: $("#mk-imp").checked };
     d.close(); renderTop(); if (S.view === "impressos") render();
     await Store.set("config/marca", S.marca).catch(() => { }); toast("Identidade salva.");
   };
@@ -2571,6 +2602,7 @@ document.addEventListener("click", e => {
     case "sortear": fazerSorteio(); break;
     case "salvar-dados": salvarArquivoDados(); break;
     case "marca": abrirMarca(); break;
+    case "sobre": abrirSobre(); break;
     case "bulk": aplicarLote(el.dataset.f, el.dataset.v === "1"); break;
     case "bulk-limpar": S.selJog = new Set(); render(); break;
     case "finalizar": finalizarTorneio(); break;
@@ -2655,7 +2687,7 @@ async function iniciar() {
   let got = { base: false, cfg: false, tor: false };
   const pronto = () => { if (got.base && got.cfg && got.tor && S.carregando) { S.carregando = false; clearTimeout(timer); S.demora = false; if (!S.atual || !S.torneios[S.atual]) { const ids = Object.keys(S.torneios); if (ids.length) definirAtual(ids[0]); } else assinarPlacar(); render(); if (Store.mode === "local") iniciarVinculo(); } };
   Store.watchDoc(BASE_DOC, (d, md) => { S.players = (d && d.jogadores) || {}; if (!md || !md.fromCache) got.base = true; pronto(); if (!S.carregando && !$("#dlg").open) render(); }, e => { onDbErr(e); got.base = true; pronto(); });
-  Store.watchDoc("config/marca", d => { S.marca = d || {}; if (S.marca.semLogo) S.marcaCfgLogo = ""; renderTop(); }, () => { });
+  Store.watchDoc("config/marca", d => { S.marca = d || {}; renderTop(); setTimeout(migrarMarca, 0); }, () => { });
   Store.watchDoc("config/app", (d, md) => { const novo = d && d.atual; if (!md || !md.fromCache) got.cfg = true; if (novo && novo !== S.atual) { S.atual = novo; if (!S.carregando) assinarPlacar(); } pronto(); if (!S.carregando) render(); }, e => { onDbErr(e); got.cfg = true; pronto(); });
   Store.watchCol("torneios", (docs, md) => { const m = {}; docs.forEach(d => { const { id, ...rest } = d; m[id] = { ...rest, ...(pendTorneio[id] || {}) }; }); S.torneios = m; if (!md || !md.fromCache) got.tor = true; pronto(); if (!S.carregando && !$("#dlg").open) render(); }, e => { onDbErr(e); got.tor = true; pronto(); });
 }
