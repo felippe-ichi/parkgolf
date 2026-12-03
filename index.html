@@ -1886,8 +1886,9 @@ function dicaIdade(t) { return t && t.regraIdade === "data" ? "Idade completa na
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
 
 /* ============ Versão ============ */
-const APP_VERSAO = "1.2.0";
+const APP_VERSAO = "1.3.0";
 const NOVIDADES = [
+  ["1.3.0", "03/12/2026", ["Importar torneio finalizado: um torneio feito em outra conta (como um torneio de duas sedes na conta do evento) entra no histórico da agremiação, ligando os jogadores ao cadastro.", "Botão Baixar arquivo do torneio nos torneios finalizados.", "O app abre a cópia guardada no aparelho mesmo quando o site está fora do ar."]],
   ["1.2.0", "03/12/2026", ["Nova tela Início com indicadores, torneios em andamento, participação e campeões.", "Ao finalizar um torneio, o app mostra a conclusão com os campeões e libera a tela para o próximo torneio.", "Regra da idade configurável: idade que completa no ano do torneio ou idade na data do torneio."]],
   ["1.1.0", "03/12/2026", ["Torneio em duas sedes (cidades): grupos divididos em duas turmas que trocam de sede no 2º dia, saindo do mesmo buraco.", "Lançamento de pontos filtrado por sede e dia, para cada cidade lançar os seus.", "Impressos por sede: marcadores e súmulas de cada cidade; cartões e crachás mostram onde o jogador joga em cada dia.", "Dois aparelhos lançando pontos ao mesmo tempo: as alterações são juntadas no Google Drive, sem uma apagar a outra."]],
   ["1.0.1", "02/12/2026", ["Marcador de pontuação com mais de 9 buracos por campo sai em folha inteira, sem cortar buracos."]],
@@ -2016,9 +2017,10 @@ function vInicio() {
   <div class="cards-t">
     ${Store.mode === "local" ? `<div class="tcard"><b>${ic("cloud")} Já usa o app em outro aparelho?</b><p class="muted small">Conecte a conta Google da organização para trazer os dados do Drive.</p><button class="btn pri" data-act="vincular">Conectar Google Drive</button></div>
     <div class="tcard"><b>${ic("folder")} Tem um arquivo de dados?</b><p class="muted small">Abra o arquivo “Park Golf - dados” salvo antes.</p><label class="btn">Abrir arquivo de dados<input type="file" id="abrir-dados2" accept=".json,application/json" hidden></label></div>` : ""}
+    <div class="tcard"><b>${ic("trophy")} Tem um torneio finalizado em outra conta?</b><p class="muted small">Traga o “arquivo do torneio” (por exemplo, de um torneio de duas sedes) para o histórico.</p><label class="btn">Importar torneio finalizado<input type="file" id="imp-torneio" accept=".json,application/json" hidden></label></div>
     <div class="tcard"><b>${ic("upload")} Começar do zero</b><p class="muted small">Importe a planilha de cadastro dos jogadores (Excel ou CSV) e depois crie o torneio.</p><button class="btn" data-act="importar">Importar planilha</button></div>
   </div>`;
-  return `${cab("Início", mk.nome ? `Visão geral dos torneios de ${esc(mk.nome)}.` : "Visão geral dos torneios.", `<button class="btn pri" data-act="novo-torneio">${ic("plus")}Novo torneio</button>`)}
+  return `${cab("Início", mk.nome ? `Visão geral dos torneios de ${esc(mk.nome)}.` : "Visão geral dos torneios.", `<label class="btn" title="Torneio finalizado em outra conta, como um torneio de duas sedes">${ic("upload")}Importar torneio finalizado<input type="file" id="imp-torneio" accept=".json,application/json" hidden></label><button class="btn pri" data-act="novo-torneio">${ic("plus")}Novo torneio</button>`)}
   ${rf ? (() => { const r = res[rf[0]] || resumoTorneio(rf[0], rf[1]); return `<section class="fim" aria-live="polite"><div class="fim-ic">${ic("check")}</div><div class="fim-c">
     <p class="fim-k">Torneio finalizado</p><h2>${esc(rf[1].nome)}</h2>
     <p class="muted">${fmtDate(rf[1].datas?.[0])}${rf[1].dias == 2 && rf[1].datas?.[1] ? " e " + fmtDate(rf[1].datas[1]) : ""} · ${plural(r.comPontos, "jogador classificado", "jogadores classificados")}${r.hio ? ` · ${plural(r.hio, "hole in one", "holes in one")}` : ""}${Store.mode === "local" && Vinc.estado === "conectado" ? " · resultados gravados no Google Drive" : ""}</p>
@@ -2036,7 +2038,7 @@ function vInicio() {
     <section><h2>Mais vitórias por categoria</h2><div class="panel">${topVit.length ? `<ol class="rank">${topVit.map(r => `<li><span class="${r.p.genero === "F" ? "fem" : ""}">${esc(nomeExib(r.p))}</span><span class="muted small">${esc(tc(r.p.cidade, 1))}</span><b class="num">${plural(r.n, "título")}</b></li>`).join("")}</ol>` : `<p class="muted small" style="margin:0">Ainda sem campeões registrados.</p>`}</div></section></div>
   <h2>Torneios realizados</h2>
   <div class="tw"><table class="t"><thead><tr><th>Torneio</th><th>Data</th><th class="r">Jogadores</th><th class="hide-sm">Agremiação campeã</th><th class="r hide-sm">HIO</th><th></th></tr></thead><tbody>
-  ${fin.map(([id, t]) => `<tr><td class="nm">${esc(t.nome)}</td><td class="num">${fmtDate(t.datas?.[0])}</td><td class="r num">${res[id].linhas.length}</td><td class="hide-sm">${esc(tc(res[id].agremiacao, 1))}</td><td class="r num hide-sm">${res[id].hio || ""}</td><td class="r"><button class="btn sm" data-act="abrir-t" data-id="${esc(id)}" data-v="resultados">Resultados</button></td></tr>`).join("")}
+  ${fin.map(([id, t]) => `<tr><td class="nm">${esc(t.nome)}${t.importado ? ` <span class="muted small" style="font-weight:400">· importado</span>` : ""}</td><td class="num">${fmtDate(t.datas?.[0])}</td><td class="r num">${res[id].linhas.length}</td><td class="hide-sm">${esc(tc(res[id].agremiacao, 1))}</td><td class="r num hide-sm">${res[id].hio || ""}</td><td class="r"><button class="btn sm" data-act="abrir-t" data-id="${esc(id)}" data-v="resultados">Resultados</button></td></tr>`).join("")}
   </tbody></table></div>` : ""}`;
 }
 /* ============ 1. Jogadores ============ */
@@ -2600,7 +2602,7 @@ function pendenciasFinal(t) {
   return { semPontos: linhas.filter(l => l.total === null), hioErr: linhas.filter(l => analisarHIO((S.notas[l.key] || {}).hio, t).invalidos.length), total: linhas.length };
 }
 function painelFinal(t) {
-  if (t.finalizado) return `<div class="note ok final"><div><b>Torneio finalizado</b> em ${hora(Date.parse(t.finalizado.em))}. Pontos, inscrições e grupos estão bloqueados${Store.mode === "local" && Vinc.estado === "conectado" ? " e os resultados finais estão na pasta do Google Drive" : ""}.</div><div class="bar" style="margin:8px 0 0"><button class="btn sm pri" data-act="baixar-final">Baixar planilha final</button><button class="btn sm" data-act="baixar-prem">Baixar premiação</button><button class="btn sm ghost" data-act="reabrir">Reabrir para correções</button></div></div>`;
+  if (t.finalizado) return `<div class="note ok final"><div><b>Torneio finalizado</b> em ${hora(Date.parse(t.finalizado.em))}. Pontos, inscrições e grupos estão bloqueados${Store.mode === "local" && Vinc.estado === "conectado" ? " e os resultados finais estão na pasta do Google Drive" : ""}.</div><div class="bar" style="margin:8px 0 0"><button class="btn sm pri" data-act="baixar-final">Baixar planilha final</button><button class="btn sm" data-act="baixar-prem">Baixar premiação</button><button class="btn sm" data-act="exp-torneio" title="Para levar este torneio ao histórico de outra agremiação (outra conta)">Baixar arquivo do torneio</button>${t.importado ? "" : `<button class="btn sm ghost" data-act="reabrir">Reabrir para correções</button>`}</div>${t.importado ? `<div class="small muted" style="margin-top:6px">Importado de outra conta em ${hora(Date.parse(t.importado.em))}. Para corrigir, reabra no app de origem e importe de novo.</div>` : ""}</div>`;
   const p = pendenciasFinal(t);
   return `<div class="panel final-cta"><div><b>Terminou o torneio?</b><div class="small muted">${p.semPontos.length ? `${plural(p.semPontos.length, "jogador ainda está", "jogadores ainda estão")} sem pontos.` : "Todos os jogadores têm pontos lançados."} Ao finalizar, os resultados ficam bloqueados${Store.mode === "local" ? " e a planilha final é gravada no Google Drive" : " e a planilha final é baixada"}.</div></div><button class="btn pri" data-act="finalizar">Finalizar torneio</button></div>`;
 }
@@ -2679,6 +2681,52 @@ async function importarPontos(file) {
   S.notas = { ...S.notas, ...junta };
   await Store.update("placares/" + S.atual, { notas: junta }).catch(() => Store.set("placares/" + S.atual, { notas: S.notas }));
   render(); toast(`Pontos importados: ${novos} novos, ${atual} atualizados${mantidos ? `, ${mantidos} mantidos` : ""}${fora ? `, ${fora} de jogadores fora dos grupos ignorados` : ""}.`);
+}
+/* Torneio finalizado entre contas (ex.: torneio de duas sedes numa conta do evento) */
+async function exportarTorneio() {
+  const t = T(); if (!t || !t.finalizado) return;
+  const dados = { app: "torneios-park-golf-torneio", versao: 1, origem: t.importado ? t.importado.origem : S.atual, exportadoEm: new Date().toISOString(), torneio: t, notas: S.notas };
+  await baixar(`${t.nome} - arquivo do torneio.json`.replace(/[\\/:*?"<>|]/g, "-"), JSON.stringify(dados));
+  toast("Arquivo baixado. Na outra agremiação, use Início › Importar torneio finalizado.");
+}
+/* Liga cada jogador do arquivo ao cadastro daqui (pelo ID e nome, ou pelo nome e nascimento); quem não está no cadastro fica só com o nome gravado no torneio */
+function ligarJogador(sn) {
+  if (!sn) return null;
+  const cc = normCode(sn.codigo); const nm = norm(sn.nome), sb = norm(sn.sobrenome);
+  const ks = Object.keys(S.players);
+  if (cc) { const k = ks.find(k => normCode(S.players[k].codigo) === cc && norm(S.players[k].nome).split(" ")[0] === nm.split(" ")[0]); if (k) return k; }
+  const porNome = ks.filter(k => norm(S.players[k].nome) === nm && norm(S.players[k].sobrenome) === sb && (!sn.nascimento || !S.players[k].nascimento || S.players[k].nascimento === sn.nascimento));
+  return porNome.length === 1 ? porNome[0] : null;
+}
+async function importarTorneio(file) {
+  let d; try { d = JSON.parse(await file.text()); } catch (e) { toast("Não foi possível ler o arquivo."); return; }
+  if (!d || d.app !== "torneios-park-golf-torneio" || !d.torneio || !d.torneio.finalizado) { toast("Este arquivo não é um arquivo de torneio finalizado exportado pelo app."); return; }
+  const src = d.torneio; const notas = d.notas || {};
+  const ja = Object.entries(S.torneios).find(([, t]) => t.importado && t.importado.origem === d.origem);
+  if (Object.prototype.hasOwnProperty.call(S.torneios, d.origem) && !(S.torneios[d.origem] || {}).importado) { await avisar(`O torneio “${src.nome}” foi criado neste próprio app e já está no histórico.`, "Torneio já existe"); return; }
+  const usados = new Set(); let lig = 0, fora = 0; const mapa = {};
+  (src.grupos || []).forEach(g => g.jogadores.forEach(j => {
+    let k = ligarJogador(j.snap);
+    if (k && usados.has(k)) k = null;
+    if (k) { lig++; usados.add(k); } else { fora++; k = "X" + uid(); }
+    mapa[j.key] = k;
+  }));
+  const total = lig + fora;
+  const msg = `${ja ? "Este torneio já foi importado antes e será substituído pela versão do arquivo.\n\n" : ""}“${src.nome}”, ${fmtDate(src.datas?.[0])}, ${plural(total, "jogador", "jogadores")}.\n\n${plural(lig, "jogador foi reconhecido", "jogadores foram reconhecidos")} no cadastro daqui${fora ? ` e ${plural(fora, "jogador", "jogadores")} de outras agremiações ${fora === 1 ? "entra" : "entram"} só com o nome, sem ir para o cadastro` : ""}.\n\nO torneio entra no histórico já finalizado, só para consulta.`;
+  if (!(await confirmar(msg, { titulo: ja ? "Substituir torneio importado" : "Importar torneio finalizado", ok: "Importar" }))) return;
+  const t = JSON.parse(JSON.stringify(src));
+  (t.grupos || []).forEach(g => g.jogadores.forEach(j => { j.key = mapa[j.key]; }));
+  t.inscritos = (src.inscritos || []).map(k => mapa[k]).filter(Boolean);
+  t.importado = { em: new Date().toISOString(), origem: d.origem, exportadoEm: d.exportadoEm };
+  t.travado = true;
+  const n2 = {}; Object.entries(notas).forEach(([k, n]) => { if (mapa[k]) n2[mapa[k]] = n; });
+  const id = ja ? ja[0] : uid();
+  await Store.set("placares/" + id, { notas: n2 }).catch(() => { });
+  cacheNotas[id] = n2;
+  await salvarTorneio(id, t);
+  if (S.atual === id) { S.notas = n2; }
+  S.recemFinalizado = null; irPara("inicio");
+  toast(`Torneio “${t.nome}” importado para o histórico.`);
 }
 function vResultados() {
   const t = T(); if (!t) return `<h1>Resultados</h1>` + semTorneio();
@@ -2817,9 +2865,10 @@ document.addEventListener("click", e => {
     case "bulk": aplicarLote(el.dataset.f, el.dataset.v === "1"); break;
     case "bulk-limpar": S.selJog = new Set(); render(); break;
     case "finalizar": finalizarTorneio(); break;
-    case "reabrir": reabrirTorneio(); break;
+    case "reabrir": if (T() && T().importado) { toast("Torneio importado: corrija no app de origem e importe de novo."); break; } reabrirTorneio(); break;
     case "baixar-final": publicarFinal(false); break;
     case "exp-pontos": exportarPontos(); break;
+    case "exp-torneio": exportarTorneio(); break;
     case "baixar-agrem": (async () => { const t = T(); try { await baixar(nomeArquivoTorneio(t).replace(/ - Resultados( finais)?\.xlsx$/, " - Agremiações.xlsx"), new Blob([await gerarConsolidado(null, S.atual, "agrem")])); } catch (e) { toast("Não foi possível gerar a planilha."); } })(); break;
     case "corrigir-ids": corrigirIds(); break;
     case "vincular": abrirVincular(); break;
@@ -2860,6 +2909,7 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
   const el = e.target; const t = T();
   if (el.id === "tsel") { definirAtual(el.value || null); return; }
+  if (el.id === "imp-torneio") { if (el.files[0]) importarTorneio(el.files[0]); el.value = ""; return; }
   if (el.id === "imp-pontos") { if (el.files[0]) importarPontos(el.files[0]); el.value = ""; return; }
   if (el.name === "t-idade" && T()) { patchTorneio(S.atual, { regraIdade: el.value }); render(); toast(el.value === "data" ? "Categorias pela idade na data do torneio." : "Categorias pela idade que o jogador completa no ano."); return; }
   if (el.name === "t-agm") { patchTorneio(S.atual, { agremModo: el.value }); render(); return; }
