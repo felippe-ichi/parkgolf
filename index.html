@@ -571,6 +571,14 @@ table.mk-t{flex:1;border-collapse:collapse;table-layout:fixed;width:100%}
   .sheet.land{page:land;height:210mm}
   .sheet.flow{height:auto;min-height:0}
 }
+.nav-cons{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px;padding:9px 10px;border-radius:var(--r-md);background:rgba(255,255,255,.05);border:1px dashed var(--side-line);color:var(--side-ink);font-size:13px;font-weight:600}
+.nav-cons .i{flex:none;width:16px;height:16px;margin-top:2px;color:#6FCF97}
+.nav-cons small{display:block;font-weight:400;color:var(--side-muted);font-size:12px;margin-top:2px}
+.nav-i.cons{opacity:.55}
+.nav-i.cons:hover,.nav-i.cons[aria-current]{opacity:1}
+.tinfo .fechar-t{margin-left:auto;color:var(--side-ink);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+@media (max-width:900px){.nav-cons{display:none}}
+
 </style>
 </head>
 <body>
@@ -1825,14 +1833,16 @@ function navMeta(v) {
   return "";
 }
 function renderTop() {
-  $("#steps").innerHTML = `<button class="nav-i nav-home" data-go="inicio" ${S.view === "inicio" ? 'aria-current="page"' : ""}><span class="n">${ic("home")}</span><span class="l">Início</span></button><div class="nav-sep" aria-hidden="true"></div>` + VIEWS.map(([v, l], i) => { const m = navMeta(v); const ok = etapaFeita(v); return `<button class="nav-i${ok ? " feita" : ""}" data-go="${v}" ${S.view === v ? 'aria-current="page"' : ""} title="Etapa ${i + 1}${ok ? " (concluída)" : ""}"><span class="n">${ic(ICONE_ETAPA[v])}${ok ? `<span class="ok">${ic("check")}</span>` : ""}</span><span class="l">${l}</span>${m ? `<span class="m num">${esc(m)}</span>` : ""}</button>`; }).join("");
+  $("#steps").innerHTML = `<button class="nav-i nav-home" data-go="inicio" ${S.view === "inicio" ? 'aria-current="page"' : ""}><span class="n">${ic("home")}</span><span class="l">Início</span></button><div class="nav-sep" aria-hidden="true"></div>` + (T() && T().finalizado ? `<div class="nav-cons">${ic("check")}<span>Torneio finalizado<small>Só consulta. Os dados estão bloqueados.</small></span></div>` : "") + VIEWS.map(([v, l], i) => { const fin = (!T() || T().finalizado) && v !== "jogadores"; const m = fin && v !== "resultados" ? "" : navMeta(v); const ok = !fin && etapaFeita(v); return `<button class="nav-i${ok ? " feita" : ""}${fin && (v !== "resultados" || !T()) ? " cons" : ""}" data-go="${v}" ${S.view === v ? 'aria-current="page"' : ""} title="Etapa ${i + 1}${ok ? " (concluída)" : ""}"><span class="n">${ic(ICONE_ETAPA[v])}${ok ? `<span class="ok">${ic("check")}</span>` : ""}</span><span class="l">${l}</span>${m ? `<span class="m num">${esc(m)}</span>` : ""}</button>`; }).join("");
   const mk = marcaAtual(); const br = $("#brand");
   if (br) br.innerHTML = `${mk.logo ? `<img class="blogo" src="${esc(mk.logo)}" alt="">` : `<svg class="blogo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1D6A43"/><ellipse cx="17" cy="27" rx="10" ry="2.6" fill="rgba(255,255,255,.18)"/><path d="M13 27V7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M14 7.4l10 3.9-10 3.9z" fill="#F2C200"/><circle cx="21" cy="25.6" r="2.3" fill="#fff"/></svg>`}<span class="bt">${esc(mk.nome || "Torneios de Park Golf")}<small>${mk.nome ? "Torneios de Park Golf" : "Gestão de torneios"}</small></span>`;
   const tt = T(); const si = situacao(tt); const ti = $("#tinfo");
-  if (ti) ti.innerHTML = tt ? `<span class="chip ${si[1]}">${si[0]}</span>${tt.datas?.[0] ? `<span>${fmtDate(tt.datas[0])}${tt.dias == 2 && tt.datas?.[1] ? " e " + fmtDate(tt.datas[1]) : ""}</span>` : ""}` : `<button class="linkish" data-act="novo-torneio">${ic("plus")}Criar torneio</button>`;
+  if (ti) ti.innerHTML = tt ? `<span class="chip ${si[1]}">${si[0]}</span>${tt.datas?.[0] ? `<span>${fmtDate(tt.datas[0])}${tt.dias == 2 && tt.datas?.[1] ? " e " + fmtDate(tt.datas[1]) : ""}</span>` : ""}${tt.finalizado ? `<button class="linkish fechar-t" data-act="fechar-t" title="Fechar este torneio e voltar ao Início">Fechar</button>` : ""}` : `<button class="linkish" data-act="novo-torneio">${ic("plus")}Criar torneio</button>`;
   const ts = Object.entries(S.torneios).sort((a, b) => String(b[1].datas?.[0] || "").localeCompare(String(a[1].datas?.[0] || "")));
   const sel = $("#tsel");
-  sel.innerHTML = (ts.length && !S.atual ? `<option value="" selected>Nenhum torneio aberto</option>` : "") + (ts.length ? ts.map(([id, t]) => `<option value="${esc(id)}" ${id === S.atual ? "selected" : ""}>${esc(t.nome)}${t.datas?.[0] ? " (" + fmtDate(t.datas[0]) + ")" : ""}</option>`).join("") : `<option value="">Nenhum torneio criado</option>`);
+  const opT = ([id, t]) => `<option value="${esc(id)}" ${id === S.atual ? "selected" : ""}>${esc(t.nome)}${t.datas?.[0] ? " (" + fmtDate(t.datas[0]) + ")" : ""}</option>`;
+  const tsA = ts.filter(([, t]) => !t.finalizado), tsF = ts.filter(([, t]) => t.finalizado);
+  sel.innerHTML = (ts.length && !S.atual ? `<option value="" selected>Nenhum torneio aberto</option>` : "") + (ts.length ? (tsA.length ? `<optgroup label="Em andamento">${tsA.map(opT).join("")}</optgroup>` : "") + (tsF.length ? `<optgroup label="Finalizados (consulta)">${tsF.map(opT).join("")}</optgroup>` : "") : `<option value="">Nenhum torneio criado</option>`);
   sel.disabled = !ts.length;
   const salvo = metaNum("salvo"); const pend = alteradoSemSalvar();
   let st = "", cls = "", acoes = "";
@@ -1886,8 +1896,10 @@ function dicaIdade(t) { return t && t.regraIdade === "data" ? "Idade completa na
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
 
 /* ============ Versão ============ */
-const APP_VERSAO = "1.3.0";
+const APP_VERSAO = "1.3.2";
 const NOVIDADES = [
+  ["1.3.2", "03/12/2026", ["Torneio finalizado não fica mais aberto como torneio atual: o app abre no Início ou no torneio em andamento.", "Ao consultar um torneio finalizado, o menu mostra que é só consulta, sem os números das etapas, e tem o botão Fechar.", "Lista de torneios separada entre em andamento e finalizados."]],
+  ["1.3.1", "03/12/2026", ["Compatível com hospedagem no Cloudflare Pages, inclusive para abrir sem internet."]],
   ["1.3.0", "03/12/2026", ["Importar torneio finalizado: um torneio feito em outra conta (como um torneio de duas sedes na conta do evento) entra no histórico da agremiação, ligando os jogadores ao cadastro.", "Botão Baixar arquivo do torneio nos torneios finalizados.", "O app abre a cópia guardada no aparelho mesmo quando o site está fora do ar."]],
   ["1.2.0", "03/12/2026", ["Nova tela Início com indicadores, torneios em andamento, participação e campeões.", "Ao finalizar um torneio, o app mostra a conclusão com os campeões e libera a tela para o próximo torneio.", "Regra da idade configurável: idade que completa no ano do torneio ou idade na data do torneio."]],
   ["1.1.0", "03/12/2026", ["Torneio em duas sedes (cidades): grupos divididos em duas turmas que trocam de sede no 2º dia, saindo do mesmo buraco.", "Lançamento de pontos filtrado por sede e dia, para cada cidade lançar os seus.", "Impressos por sede: marcadores e súmulas de cada cidade; cartões e crachás mostram onde o jogador joga em cada dia.", "Dois aparelhos lançando pontos ao mesmo tempo: as alterações são juntadas no Google Drive, sem uma apagar a outra."]],
@@ -2853,6 +2865,7 @@ document.addEventListener("click", e => {
     case "usar-t": definirAtual(el.dataset.id); break;
     case "abrir-t": { definirAtual(el.dataset.id); const v = el.dataset.v || "torneio"; if (v === "resultados") S.resTab = "class"; irPara(v); break; }
     case "fechar-fim": S.recemFinalizado = null; render(); break;
+    case "fechar-t": definirAtual(null); irPara("inicio"); break;
     case "proximo-t": { const id = el.dataset.id; if (id && S.torneios[id]) { S.atual = id; criarTorneio(true); } else criarTorneio(false); S.recemFinalizado = null; break; }
     case "del-torneio": excluirTorneio(); break;
     case "add-cat": { const g = el.dataset.g; const cs = JSON.parse(JSON.stringify(t.categorias)); const max = Math.max(0, ...cs[g].map(c => +c.min)); cs[g].push({ nome: g + (cs[g].length + 1), min: max + 10 }); patchTorneio(S.atual, { categorias: cs }); render(); break; }
@@ -2955,7 +2968,7 @@ async function iniciar() {
   await Store.init();
   const timer = setTimeout(() => { S.demora = true; render(); }, 10000);
   let got = { base: false, cfg: false, tor: false };
-  const pronto = () => { if (got.base && got.cfg && got.tor && S.carregando) { S.carregando = false; clearTimeout(timer); S.demora = false; if (S.atual && !S.torneios[S.atual]) S.atual = null; if (!S.atual) { const abertos = Object.entries(S.torneios).filter(([, x]) => !x.finalizado).sort((a, b) => String(b[1].datas?.[0] || "").localeCompare(String(a[1].datas?.[0] || ""))); if (abertos.length) definirAtual(abertos[0][0]); } else assinarPlacar(); render(); if (Store.mode === "local") iniciarVinculo(); } };
+  const pronto = () => { if (got.base && got.cfg && got.tor && S.carregando) { S.carregando = false; clearTimeout(timer); S.demora = false; if (S.atual && (!S.torneios[S.atual] || S.torneios[S.atual].finalizado)) { S.atual = null; Store.set("config/app", { atual: null }); } if (!S.atual) { const abertos = Object.entries(S.torneios).filter(([, x]) => !x.finalizado).sort((a, b) => String(b[1].datas?.[0] || "").localeCompare(String(a[1].datas?.[0] || ""))); if (abertos.length) definirAtual(abertos[0][0]); } else assinarPlacar(); render(); if (Store.mode === "local") iniciarVinculo(); } };
   Store.watchDoc(BASE_DOC, (d, md) => { S.players = (d && d.jogadores) || {}; if (!md || !md.fromCache) got.base = true; pronto(); if (!S.carregando && !$("#dlg").open) render(); }, e => { onDbErr(e); got.base = true; pronto(); });
   Store.watchDoc("config/marca", d => { S.marca = d || {}; renderTop(); setTimeout(migrarMarca, 0); }, () => { });
   Store.watchDoc("config/app", (d, md) => { const novo = d && d.atual; if (!md || !md.fromCache) got.cfg = true; if (novo && novo !== S.atual) { S.atual = novo; if (!S.carregando) assinarPlacar(); } pronto(); if (!S.carregando) render(); }, e => { onDbErr(e); got.cfg = true; pronto(); });
