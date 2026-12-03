@@ -329,6 +329,45 @@ button.fed:hover{background:var(--surface-3)}
 .pl .dia small{display:block;font-size:7pt;font-weight:700;line-height:1.1}
 .badge .cp{flex-direction:column;align-items:flex-start!important;justify-content:center}
 .badge .cp small{display:block;font-size:6.5pt;font-weight:700}
+/* Início */
+.nav-sep{height:1px;background:var(--side-line);margin:6px 10px}
+.fim{display:flex;gap:18px;align-items:flex-start;background:var(--surface);border:1px solid var(--ok-line);border-left:4px solid var(--pri);border-radius:var(--r-lg);padding:20px 22px;margin:0 0 20px;box-shadow:var(--sh-2)}
+.fim-ic{flex:none;width:44px;height:44px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center}
+.fim-ic .i{width:24px;height:24px;stroke-width:3}
+.fim-c{flex:1;min-width:0}
+.fim-k{margin:0;color:var(--pri);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.fim h2{margin:2px 0 4px;font-size:22px}
+.fim .muted{margin:0}
+.camp{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 18px;margin-top:12px;font-size:14.5px}
+.cat-b{display:inline-block;min-width:44px;margin-right:8px;font-weight:700;font-size:12px;text-align:center;background:var(--flag);color:var(--flag-ink);border-radius:6px;padding:1px 6px}
+.chip2{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;background:var(--surface-3);color:var(--muted);white-space:nowrap}
+.chip2::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+.chip2.ok{background:var(--ok-bg);color:var(--ok-ink)}.chip2.info{color:#2563EB;background:rgba(37,99,235,.1)}.chip2.warn{color:var(--warn-ink);background:var(--warn-bg)}
+.cards-t{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--sh-1)}
+.tcard.atual{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.tc-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.prog{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:13.5px;color:var(--muted)}
+.prog li::before{content:"○";margin-right:6px}
+.prog li.ok{color:var(--ink)}
+.prog li.ok::before{content:"✓";color:var(--pri);font-weight:700}
+.home2{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.bars{padding:10px 12px}
+.bar-r{display:grid;grid-template-columns:minmax(0,1.4fr) 2fr 44px;gap:12px;align-items:center;width:100%;background:none;border:0;padding:7px 6px;border-radius:var(--r-sm);cursor:pointer;text-align:left;color:var(--ink);font-size:14px}
+.bar-r:hover{background:var(--surface-2)}
+.bar-r .bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.bar-r .bl small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.bar-r .bt{height:10px;background:var(--surface-3);border-radius:999px;overflow:hidden}
+.bar-r .bt span{display:block;height:100%;background:var(--pri);border-radius:999px}
+.bar-r .bn{text-align:right;font-weight:700}
+.rank{margin:0;padding-left:22px}
+.rank li{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.rank li:last-child{border-bottom:0}
+.rank li > span:first-child{font-weight:600}
+.rank li .muted{grid-column:1}
+.rank li b{grid-row:1/3;grid-column:2;align-self:center;font-size:13.5px}
+.rank .fem{color:var(--fem)}
+@media (max-width:900px){.home2{grid-template-columns:1fr}.fim{flex-direction:column}.nav-sep{display:none}}
 #print-root{display:none}
 
 /* Telas menores: barra lateral vira barra superior */
@@ -535,7 +574,7 @@ table.mk-t{flex:1;border-collapse:collapse;table-layout:fixed;width:100%}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-users" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-checklist" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-printer" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></symbol><symbol id="i-download" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V3"/><path d="M5 4h12l-2.5 4.5L17 13H5z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol><symbol id="i-more" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol><symbol id="i-save" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol><symbol id="i-image" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol><symbol id="i-logout" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-install" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M12 7v6M9 10l3 3 3-3"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-users" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-checklist" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-printer" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-upload" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></symbol><symbol id="i-download" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-flag" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22V3"/><path d="M5 4h12l-2.5 4.5L17 13H5z"/></symbol><symbol id="i-check" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></symbol><symbol id="i-more" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-folder" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol><symbol id="i-save" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol><symbol id="i-image" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol><symbol id="i-logout" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-install" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M12 7v6M9 10l3 3 3-3"/></symbol></defs></svg>
 <div class="app">
 <aside class="side" aria-label="Navegação">
   <button class="brand" id="brand" data-act="marca" title="Identidade da organização"></button>
@@ -696,15 +735,20 @@ function novoTorneio(base) {
   return Object.assign({
     nome: "Novo torneio", dias: 1, datas: [hoje, ""], porGrupo: 4, campos: ["A", "B", "C", "D"], buracos: 9,
     categorias: { M: [{ nome: "M1", min: 0 }, { nome: "M2", min: 70 }, { nome: "M3", min: 80 }], F: [{ nome: "F1", min: 0 }, { nome: "F2", min: 70 }, { nome: "F3", min: 80 }] },
-    formato: "soma", premiados: 5, evitarCidade: false, exigirFederado: true,
+    formato: "soma", premiados: 5, regraIdade: "ano", evitarCidade: false, exigirFederado: true,
     inscritos: [], grupos: [], sorteadoEm: null, criadoEm: new Date().toISOString()
   }, base || {});
 }
+/* Idade para a categoria. Regra do torneio (t.regraIdade):
+   "ano"  = idade que o jogador completa no ano do torneio (ano do torneio − ano de nascimento);
+   "data" = idade completa na data do torneio (1º dia), contando se já fez aniversário. */
 function idadeNoTorneio(p, t) {
   if (!p || !p.nascimento) return null;
-  const y = +String(p.nascimento).slice(0, 4);
-  const ty = t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear();
-  const a = ty - y;
+  const [y, m, d] = String(p.nascimento).split("-").map(Number);
+  const ref = t && t.datas && t.datas[0] ? t.datas[0] : new Date().toISOString().slice(0, 10);
+  const [ty, tm, td] = ref.split("-").map(Number);
+  let a = ty - y;
+  if (t && t.regraIdade === "data" && m && d && (tm < m || (tm === m && td < d))) a--;
   return (isNaN(a) || a < 0 || a > 110) ? null : a;
 }
 function categoriaDe(p, t) {
@@ -1264,7 +1308,7 @@ if ("serviceWorker" in navigator && /^https:|^http:\/\/localhost/.test(location.
 /* ============ Estado ============ */
 const S = {
   players: {}, torneios: {}, notas: {}, atual: null, cfgLoaded: false, baseLoaded: false,
-  view: "jogadores", fJog: { q: "", cidade: "", genero: "", lider: "", federado: "", pend: false },
+  view: "inicio", fJog: { q: "", cidade: "", genero: "", lider: "", federado: "", pend: false },
   fIns: { q: "", mostrar: "todos", cidade: "" }, fRes: { q: "", grupo: "" }, resTab: "lancar",
   docs: { cartoes: true, crachas: true, sumulas: false, marcadores: false, tabela: false, alfabetica: false },
   printDia: "todos", marcadorPorJogador: true, prevDoc: "cartoes", carregando: true, demora: false
@@ -1762,7 +1806,7 @@ async function excluirTorneio() {
   definirAtual(rest[0] || null); toast("Torneio excluído.");
 }
 /* ============ Roteamento e moldura ============ */
-function irPara(v) { if (!VIEWS.some(x => x[0] === v)) v = "jogadores"; S.view = v; if (location.hash.slice(1) !== v) atualizarEndereco(v); render(); window.scrollTo(0, 0); }
+function irPara(v) { if (v !== "inicio" && !VIEWS.some(x => x[0] === v)) v = "inicio"; S.view = v; if (location.hash.slice(1) !== v) atualizarEndereco(v); render(); window.scrollTo(0, 0); }
 /* Atualiza o #endereço da tela; em janelas embutidas (prévia do chat) o navegador bloqueia, e a navegação segue sem ele */
 function atualizarEndereco(v) {
   try { history.replaceState(null, "", "#" + v); return; } catch (e) { }
@@ -1781,14 +1825,14 @@ function navMeta(v) {
   return "";
 }
 function renderTop() {
-  $("#steps").innerHTML = VIEWS.map(([v, l], i) => { const m = navMeta(v); const ok = etapaFeita(v); return `<button class="nav-i${ok ? " feita" : ""}" data-go="${v}" ${S.view === v ? 'aria-current="page"' : ""} title="Etapa ${i + 1}${ok ? " (concluída)" : ""}"><span class="n">${ic(ICONE_ETAPA[v])}${ok ? `<span class="ok">${ic("check")}</span>` : ""}</span><span class="l">${l}</span>${m ? `<span class="m num">${esc(m)}</span>` : ""}</button>`; }).join("");
+  $("#steps").innerHTML = `<button class="nav-i nav-home" data-go="inicio" ${S.view === "inicio" ? 'aria-current="page"' : ""}><span class="n">${ic("home")}</span><span class="l">Início</span></button><div class="nav-sep" aria-hidden="true"></div>` + VIEWS.map(([v, l], i) => { const m = navMeta(v); const ok = etapaFeita(v); return `<button class="nav-i${ok ? " feita" : ""}" data-go="${v}" ${S.view === v ? 'aria-current="page"' : ""} title="Etapa ${i + 1}${ok ? " (concluída)" : ""}"><span class="n">${ic(ICONE_ETAPA[v])}${ok ? `<span class="ok">${ic("check")}</span>` : ""}</span><span class="l">${l}</span>${m ? `<span class="m num">${esc(m)}</span>` : ""}</button>`; }).join("");
   const mk = marcaAtual(); const br = $("#brand");
   if (br) br.innerHTML = `${mk.logo ? `<img class="blogo" src="${esc(mk.logo)}" alt="">` : `<svg class="blogo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1D6A43"/><ellipse cx="17" cy="27" rx="10" ry="2.6" fill="rgba(255,255,255,.18)"/><path d="M13 27V7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M14 7.4l10 3.9-10 3.9z" fill="#F2C200"/><circle cx="21" cy="25.6" r="2.3" fill="#fff"/></svg>`}<span class="bt">${esc(mk.nome || "Torneios de Park Golf")}<small>${mk.nome ? "Torneios de Park Golf" : "Gestão de torneios"}</small></span>`;
   const tt = T(); const si = situacao(tt); const ti = $("#tinfo");
   if (ti) ti.innerHTML = tt ? `<span class="chip ${si[1]}">${si[0]}</span>${tt.datas?.[0] ? `<span>${fmtDate(tt.datas[0])}${tt.dias == 2 && tt.datas?.[1] ? " e " + fmtDate(tt.datas[1]) : ""}</span>` : ""}` : `<button class="linkish" data-act="novo-torneio">${ic("plus")}Criar torneio</button>`;
   const ts = Object.entries(S.torneios).sort((a, b) => String(b[1].datas?.[0] || "").localeCompare(String(a[1].datas?.[0] || "")));
   const sel = $("#tsel");
-  sel.innerHTML = ts.length ? ts.map(([id, t]) => `<option value="${esc(id)}" ${id === S.atual ? "selected" : ""}>${esc(t.nome)}${t.datas?.[0] ? " (" + fmtDate(t.datas[0]) + ")" : ""}</option>`).join("") : `<option value="">Nenhum torneio criado</option>`;
+  sel.innerHTML = (ts.length && !S.atual ? `<option value="" selected>Nenhum torneio aberto</option>` : "") + (ts.length ? ts.map(([id, t]) => `<option value="${esc(id)}" ${id === S.atual ? "selected" : ""}>${esc(t.nome)}${t.datas?.[0] ? " (" + fmtDate(t.datas[0]) + ")" : ""}</option>`).join("") : `<option value="">Nenhum torneio criado</option>`);
   sel.disabled = !ts.length;
   const salvo = metaNum("salvo"); const pend = alteradoSemSalvar();
   let st = "", cls = "", acoes = "";
@@ -1828,19 +1872,23 @@ function render() {
   renderTop();
   const m = $("#main");
   if (S.carregando && Store.mode !== "local") { m.innerHTML = `<div class="empty">${S.demora ? "Os dados ainda não carregaram. Verifique a conexão; a página tenta de novo sozinha." : "Carregando dados…"}</div>`; return; }
-  const fn = { jogadores: vJogadores, torneio: vTorneio, inscricoes: vInscricoes, grupos: vGrupos, impressos: vImpressos, resultados: vResultados }[S.view];
+  const fn = { inicio: vInicio, jogadores: vJogadores, torneio: vTorneio, inscricoes: vInscricoes, grupos: vGrupos, impressos: vImpressos, resultados: vResultados }[S.view];
   const foco = document.activeElement && document.activeElement.id; const selStart = document.activeElement && document.activeElement.selectionStart;
   m.innerHTML = fn();
   if (foco) { const el = document.getElementById(foco); if (el) { el.focus(); try { if (selStart != null) el.setSelectionRange(selStart, selStart); } catch (e) { } } }
   if (S.view === "impressos") montarPreview();
 }
-function semTorneio(msg) { return `<div class="panel empty"><p>${msg || "Crie um torneio para continuar."}</p><button class="btn pri" data-go="torneio">Criar torneio</button></div>`; }
+function semTorneio(msg) { return `<div class="panel empty"><p>${msg || (Object.keys(S.torneios).length ? "Nenhum torneio aberto. Crie um novo ou abra um torneio no Início." : "Crie um torneio para continuar.")}</p><div class="bar" style="justify-content:center"><button class="btn pri" data-act="novo-torneio">${ic("plus")}Criar torneio</button>${Object.keys(S.torneios).length ? `<button class="btn" data-go="inicio">Ir para o Início</button>` : ""}</div></div>`; }
 
+function exIdade(t, regra) { return idadeNoTorneio({ nascimento: "1947-12-10" }, { ...t, regraIdade: regra }); }
+function rotIdade(t) { return t && t.regraIdade === "data" && t.datas?.[0] ? `Idade em ${fmtDate(t.datas[0])}` : `Idade em ${anoRef(t)}`; }
+function dicaIdade(t) { return t && t.regraIdade === "data" ? "Idade completa na data do torneio" : `Idade que completa em ${anoRef(t)} (ano do torneio menos o ano de nascimento)`; }
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
 
 /* ============ Versão ============ */
-const APP_VERSAO = "1.1.0";
+const APP_VERSAO = "1.2.0";
 const NOVIDADES = [
+  ["1.2.0", "03/12/2026", ["Nova tela Início com indicadores, torneios em andamento, participação e campeões.", "Ao finalizar um torneio, o app mostra a conclusão com os campeões e libera a tela para o próximo torneio.", "Regra da idade configurável: idade que completa no ano do torneio ou idade na data do torneio."]],
   ["1.1.0", "03/12/2026", ["Torneio em duas sedes (cidades): grupos divididos em duas turmas que trocam de sede no 2º dia, saindo do mesmo buraco.", "Lançamento de pontos filtrado por sede e dia, para cada cidade lançar os seus.", "Impressos por sede: marcadores e súmulas de cada cidade; cartões e crachás mostram onde o jogador joga em cada dia.", "Dois aparelhos lançando pontos ao mesmo tempo: as alterações são juntadas no Google Drive, sem uma apagar a outra."]],
   ["1.0.1", "02/12/2026", ["Marcador de pontuação com mais de 9 buracos por campo sai em folha inteira, sem cortar buracos."]],
   ["1.0.0", "02/12/2026", ["Primeira versão para uso oficial.", "Nomes em maiúsculas e minúsculas na tela, ícones e novo cabeçalho das páginas.", "Líder e federado mais discretos, com marcação em lote.", "Identidade da organização (nome e logo) na tela e nos impressos.", "Classificação por agremiação, tabela de hole in one e finalização do torneio com resultados no Google Drive.", "Login com Google, uso sem internet e aplicativo instalável."]]
@@ -1938,6 +1986,59 @@ function abrirMarca() {
     await Store.set("config/marca", S.marca).catch(() => { }); toast("Identidade salva.");
   };
 }
+/* ============ Início ============ */
+function notasDe(tid) {
+  if (tid === S.atual) return S.notas;
+  if (Store.mode === "local") return (Store._lsGet("placares/" + tid) || {}).notas || {};
+  if (!cacheNotas._carregado && !cacheNotas._pedindo) { cacheNotas._pedindo = true; notasDoTorneio("_").then(() => { if (S.view === "inicio") render(); }); }
+  return cacheNotas[tid] || {};
+}
+function resumoTorneio(tid, t) {
+  const { porCat, linhas } = classificar(t, S.players, notasDe(tid));
+  const campeoes = Object.entries(porCat).filter(([c]) => c !== "Sem categoria").map(([c, arr]) => ({ cat: c, l: arr.filter(l => l.pos === 1) })).filter(x => x.l.length);
+  const ag = classificarAgremiacoes(t, linhas).lista.find(a => a.pos === 1);
+  return { linhas, campeoes, comPontos: linhas.filter(l => l.total !== null).length, hio: linhas.reduce((a, l) => a + l.hioN, 0), agremiacao: ag ? ag.nome : "" };
+}
+function vInicio() {
+  const mk = marcaAtual(); const ts = Object.entries(S.torneios).sort((a, b) => String(b[1].datas?.[0] || "").localeCompare(String(a[1].datas?.[0] || "")));
+  const fin = ts.filter(([, t]) => t.finalizado); const abertos = ts.filter(([, t]) => !t.finalizado);
+  const jog = Object.values(S.players); const pend = pendenciasBase(S.players);
+  const res = {}; fin.forEach(([id, t]) => { res[id] = resumoTorneio(id, t); });
+  const vit = {}; fin.forEach(([id]) => res[id].campeoes.forEach(c => c.l.forEach(l => { const r = vit[l.key] = vit[l.key] || { p: S.players[l.key] || l.p, n: 0 }; r.n++; })));
+  const topVit = Object.values(vit).sort((a, b) => b.n - a.n || byName(a.p, b.p)).slice(0, 6);
+  const jogaram = new Set(fin.flatMap(([, t]) => (t.grupos || []).flatMap(g => g.jogadores.map(j => j.key))));
+  const hioTot = fin.reduce((a, [id]) => a + res[id].hio, 0);
+  const part = fin.slice(0, 8).reverse().map(([id, t]) => ({ id, t, n: res[id].linhas.length })); const maxP = Math.max(1, ...part.map(x => x.n));
+  const rf = S.recemFinalizado && S.torneios[S.recemFinalizado] ? [S.recemFinalizado, S.torneios[S.recemFinalizado]] : null;
+  const chipT = t => { const s = situacao(t); return `<span class="chip2 ${s[1]}">${s[0]}</span>`; };
+  const proxEtapa = t => !(t.inscritos || []).length ? ["inscricoes", "Fazer inscrições"] : !(t.grupos || []).length ? ["grupos", "Sortear grupos"] : !t.impressoEm ? ["impressos", "Gerar impressos"] : ["resultados", "Lançar pontos"];
+  if (!jog.length && !ts.length) return `${cab("Bem-vindo", "Comece trazendo os dados da sua organização.")}
+  <div class="cards-t">
+    ${Store.mode === "local" ? `<div class="tcard"><b>${ic("cloud")} Já usa o app em outro aparelho?</b><p class="muted small">Conecte a conta Google da organização para trazer os dados do Drive.</p><button class="btn pri" data-act="vincular">Conectar Google Drive</button></div>
+    <div class="tcard"><b>${ic("folder")} Tem um arquivo de dados?</b><p class="muted small">Abra o arquivo “Park Golf - dados” salvo antes.</p><label class="btn">Abrir arquivo de dados<input type="file" id="abrir-dados2" accept=".json,application/json" hidden></label></div>` : ""}
+    <div class="tcard"><b>${ic("upload")} Começar do zero</b><p class="muted small">Importe a planilha de cadastro dos jogadores (Excel ou CSV) e depois crie o torneio.</p><button class="btn" data-act="importar">Importar planilha</button></div>
+  </div>`;
+  return `${cab("Início", mk.nome ? `Visão geral dos torneios de ${esc(mk.nome)}.` : "Visão geral dos torneios.", `<button class="btn pri" data-act="novo-torneio">${ic("plus")}Novo torneio</button>`)}
+  ${rf ? (() => { const r = res[rf[0]] || resumoTorneio(rf[0], rf[1]); return `<section class="fim" aria-live="polite"><div class="fim-ic">${ic("check")}</div><div class="fim-c">
+    <p class="fim-k">Torneio finalizado</p><h2>${esc(rf[1].nome)}</h2>
+    <p class="muted">${fmtDate(rf[1].datas?.[0])}${rf[1].dias == 2 && rf[1].datas?.[1] ? " e " + fmtDate(rf[1].datas[1]) : ""} · ${plural(r.comPontos, "jogador classificado", "jogadores classificados")}${r.hio ? ` · ${plural(r.hio, "hole in one", "holes in one")}` : ""}${Store.mode === "local" && Vinc.estado === "conectado" ? " · resultados gravados no Google Drive" : ""}</p>
+    ${r.campeoes.length ? `<div class="camp">${r.campeoes.map(c => `<div><span class="cat-b">${esc(c.cat)}</span>${c.l.map(l => esc(nomeExib(l.p))).join(", ")}</div>`).join("")}${r.agremiacao ? `<div><span class="cat-b">Agremiação</span>${esc(tc(r.agremiacao, 1))}</div>` : ""}</div>` : ""}
+    <div class="bar" style="margin:14px 0 0"><button class="btn pri" data-act="proximo-t" data-id="${esc(rf[0])}">${ic("plus")}Criar o próximo torneio</button><button class="btn" data-act="abrir-t" data-id="${esc(rf[0])}" data-v="resultados">Ver resultados</button><button class="btn ghost" data-act="fechar-fim">Fechar</button></div></div></section>`; })() : ""}
+  <div class="facts"><div class="fact"><strong class="num">${jog.length}</strong><span>jogadores cadastrados</span></div><div class="fact"><strong class="num">${jog.filter(p => p.federado).length}</strong><span>federados</span></div><div class="fact"><strong class="num">${fin.length}</strong><span>${fin.length === 1 ? "torneio realizado" : "torneios realizados"}</span></div><div class="fact"><strong class="num">${jogaram.size}</strong><span>jogadores já participaram</span></div><div class="fact"><strong class="num">${hioTot}</strong><span>holes in one</span></div></div>
+  ${pend.total ? `<div class="note warn row">${ic("alert")}<span class="nt"><b>${plural(pend.total, "cadastro precisa", "cadastros precisam")} de revisão</b> antes do próximo torneio.</span><span class="na"><button class="btn sm" data-go="jogadores">Revisar</button></span></div>` : ""}
+  <h2>${abertos.length ? "Em andamento" : "Nenhum torneio em andamento"}</h2>
+  ${abertos.length ? `<div class="cards-t">${abertos.map(([id, t]) => { const pe = proxEtapa(t); const nG = (t.grupos || []).reduce((a, g) => a + g.jogadores.length, 0); const nP = (t.grupos || []).reduce((a, g) => a + g.jogadores.filter(j => { const n = notasDe(id)[j.key]; return n && (somaDia(n.d1) !== null || somaDia(n.d2) !== null); }).length, 0); return `<div class="tcard${id === S.atual ? " atual" : ""}"><div class="tc-h"><b>${esc(t.nome)}</b>${chipT(t)}</div>
+    <div class="muted small">${t.datas?.[0] ? fmtDate(t.datas[0]) : "sem data"}${t.multiSede ? ` · ${esc(nomeSede(t, 0))} e ${esc(nomeSede(t, 1))}` : ""}</div>
+    <ul class="prog"><li class="${(t.inscritos || []).length ? "ok" : ""}">${plural((t.inscritos || []).length, "inscrito")}</li><li class="${(t.grupos || []).length ? "ok" : ""}">${(t.grupos || []).length ? plural(t.grupos.length, "grupo") + " sorteados" : "grupos não sorteados"}</li><li class="${t.impressoEm ? "ok" : ""}">${t.impressoEm ? "impressos gerados" : "impressos pendentes"}</li><li class="${nG && nP === nG ? "ok" : ""}">${nG ? `pontos de ${nP} de ${nG}` : "sem pontos"}</li></ul>
+    <div class="bar" style="margin:10px 0 0"><button class="btn sm pri" data-act="abrir-t" data-id="${esc(id)}" data-v="${pe[0]}">${pe[1]}</button><button class="btn sm ghost" data-act="abrir-t" data-id="${esc(id)}" data-v="torneio">Configurações</button></div></div>`; }).join("")}</div>`
+    : `<div class="panel empty" style="padding:24px"><p style="margin:0 0 12px">Crie um torneio para começar as inscrições.</p><button class="btn pri" data-act="novo-torneio">${ic("plus")}Novo torneio</button></div>`}
+  ${fin.length ? `<div class="home2"><section><h2>Participação por torneio</h2><div class="panel bars">${part.map(x => `<button class="bar-r" data-act="abrir-t" data-id="${esc(x.id)}" data-v="resultados"><span class="bl">${esc(x.t.nome)}<small>${fmtDate(x.t.datas?.[0])}</small></span><span class="bt"><span style="width:${Math.max(4, Math.round(x.n / maxP * 100))}%"></span></span><span class="bn num">${x.n}</span></button>`).join("")}</div></section>
+    <section><h2>Mais vitórias por categoria</h2><div class="panel">${topVit.length ? `<ol class="rank">${topVit.map(r => `<li><span class="${r.p.genero === "F" ? "fem" : ""}">${esc(nomeExib(r.p))}</span><span class="muted small">${esc(tc(r.p.cidade, 1))}</span><b class="num">${plural(r.n, "título")}</b></li>`).join("")}</ol>` : `<p class="muted small" style="margin:0">Ainda sem campeões registrados.</p>`}</div></section></div>
+  <h2>Torneios realizados</h2>
+  <div class="tw"><table class="t"><thead><tr><th>Torneio</th><th>Data</th><th class="r">Jogadores</th><th class="hide-sm">Agremiação campeã</th><th class="r hide-sm">HIO</th><th></th></tr></thead><tbody>
+  ${fin.map(([id, t]) => `<tr><td class="nm">${esc(t.nome)}</td><td class="num">${fmtDate(t.datas?.[0])}</td><td class="r num">${res[id].linhas.length}</td><td class="hide-sm">${esc(tc(res[id].agremiacao, 1))}</td><td class="r num hide-sm">${res[id].hio || ""}</td><td class="r"><button class="btn sm" data-act="abrir-t" data-id="${esc(id)}" data-v="resultados">Resultados</button></td></tr>`).join("")}
+  </tbody></table></div>` : ""}`;
+}
 /* ============ 1. Jogadores ============ */
 function filtrarJogadores() {
   const f = S.fJog; const q = norm(f.q); const pend = f.pend ? pendenciasBase(S.players) : null;
@@ -1970,7 +2071,7 @@ function vJogadores() {
   </div>
   ${lista.length !== all.length ? `<p class="muted small cont">Mostrando ${lista.length} de ${all.length} jogadores</p>` : ""}
   ${all.length === 0 ? `<div class="panel empty"><p>Nenhum jogador cadastrado ainda.</p><p>Abra um arquivo de dados salvo antes, importe a planilha de cadastro (Excel ou CSV) ou adicione jogadores um a um.</p><div class="bar" style="justify-content:center">${Store.mode === "local" ? `<label class="btn pri">Abrir arquivo de dados<input type="file" id="abrir-dados2" accept=".json,application/json" hidden></label>` : ""}<button class="btn ${Store.mode === "local" ? "" : "pri"}" data-act="importar">Importar planilha</button></div></div>` : `
-  <div class="tw"><table class="t jog"><thead><tr><th class="cb"><input type="checkbox" id="sel-all" ${todosSel ? "checked" : ""} aria-label="Selecionar todos da lista"></th><th>ID</th><th>Nome</th><th>Cidade</th><th class="c">Gên.</th><th class="hide-sm">Nascimento</th><th class="r hide-sm" title="Ano do torneio (${anoRef(t)}) menos o ano de nascimento">Idade</th>${t ? `<th class="c hide-sm">Cat.</th>` : ""}<th class="c">Líder</th><th class="c">Federado</th></tr></thead><tbody>
+  <div class="tw"><table class="t jog"><thead><tr><th class="cb"><input type="checkbox" id="sel-all" ${todosSel ? "checked" : ""} aria-label="Selecionar todos da lista"></th><th>ID</th><th>Nome</th><th>Cidade</th><th class="c">Gên.</th><th class="hide-sm">Nascimento</th><th class="r hide-sm" title="${esc(dicaIdade(t))}">Idade</th>${t ? `<th class="c hide-sm">Cat.</th>` : ""}<th class="c">Líder</th><th class="c">Federado</th></tr></thead><tbody>
   ${lista.map(([k, p]) => { const rep = pend.repetidos.includes(k); const idade = idadeNoTorneio(p, t); return `<tr class="${p.genero === "F" ? "f" : ""}${sel.has(k) ? " selecionada" : ""}">
     <td class="cb"><input type="checkbox" class="sel" data-k="${esc(k)}" ${sel.has(k) ? "checked" : ""} aria-label="Selecionar ${esc(nomeExib(p))}"></td>
     <td class="id">${esc(p.codigo)}${rep ? ` <span class="tag bad" title="ID repetido">repetido</span>` : ""}</td>
@@ -2159,7 +2260,9 @@ function vTorneio() {
     ${sorteado ? `<p class="note warn small">${estaTravado(t) ? "Os grupos estão travados. Mudar campos, buracos ou o tamanho dos grupos ajusta os grupos atuais sem novo sorteio; para redistribuir tudo, use Sortear de novo na tela Grupos." : "Mudar campos, buracos ou o tamanho dos grupos refaz o sorteio automaticamente."}</p>` : ""}
   </div>
   <h2>Categorias por idade</h2>
-  <p class="muted small" style="margin-top:-4px">A idade conta só o ano: ano do torneio (${anoRef(t)}) menos o ano de nascimento, sem olhar dia e mês. Quem nasceu em 1947 tem ${anoRef(t) - 1947} anos em todo o torneio de ${anoRef(t)}, mesmo que faça aniversário depois. Cada jogador fica na maior categoria cuja idade mínima ele alcança.</p>
+  <div class="panel" style="margin-bottom:12px"><div class="field" style="margin:0"><span class="f">Como contar a idade</span>
+    <div class="seg"><label><input type="radio" name="t-idade" value="ano" ${t.regraIdade !== "data" ? "checked" : ""} ${t.finalizado ? "disabled" : ""}>Idade que completa no ano</label><label><input type="radio" name="t-idade" value="data" ${t.regraIdade === "data" ? "checked" : ""} ${t.finalizado ? "disabled" : ""}>Idade na data do torneio</label></div>
+    <p class="muted small" style="margin:8px 0 0">${t.regraIdade === "data" ? `Conta a idade completa no 1º dia do torneio (${t.datas?.[0] ? fmtDate(t.datas[0]) : "defina a data"}), considerando se o jogador já fez aniversário. Ex.: quem nasceu em 10/12/1947 tem ${exIdade(t, "data")} anos nesse dia.` : `Conta a idade que o jogador completa no ano do torneio (${anoRef(t)} menos o ano de nascimento), fazendo aniversário antes ou depois do torneio. Ex.: quem nasceu em 10/12/1947 conta como ${exIdade(t, "ano")} anos.`} Cada jogador fica na maior categoria cuja idade mínima ele alcança.${t.finalizado ? " O torneio está finalizado; reabra-o para mudar a regra." : ""}</p></div></div>
   <div class="row2"><div class="panel"><h3 style="margin-top:0">Masculino</h3>${cat("M")}<button class="btn sm" data-act="add-cat" data-g="M">Adicionar categoria</button></div>
   <div class="panel" style="margin-top:0"><h3 style="margin-top:0">Feminino</h3>${cat("F")}<button class="btn sm" data-act="add-cat" data-g="F">Adicionar categoria</button></div></div>
   <h2>Pontuação e premiação</h2>
@@ -2180,7 +2283,7 @@ function vTorneio() {
   <div class="bar"><button class="btn pri" data-act="novo-torneio">Criar novo torneio</button><button class="btn" data-act="dup-torneio">Criar novo com estas configurações</button><button class="btn danger" data-act="del-torneio" style="margin-left:auto">Excluir este torneio</button></div>`;
 }
 function criarTorneio(copia) {
-  const tid = "t" + uid(); const base = copia ? { nome: T().nome + " (cópia)", dias: T().dias, porGrupo: T().porGrupo, campos: T().campos.slice(), buracos: T().buracos, categorias: JSON.parse(JSON.stringify(T().categorias)), formato: T().formato, premiados: T().premiados, evitarCidade: T().evitarCidade, exigirFederado: T().exigirFederado } : {};
+  const tid = "t" + uid(); const base = copia ? { nome: T().nome + " (cópia)", dias: T().dias, porGrupo: T().porGrupo, campos: T().campos.slice(), buracos: T().buracos, categorias: JSON.parse(JSON.stringify(T().categorias)), formato: T().formato, premiados: T().premiados, regraIdade: T().regraIdade || "ano", agremModo: T().agremModo, agremN: T().agremN, multiSede: T().multiSede, sedes: T().sedes, evitarCidade: T().evitarCidade, exigirFederado: T().exigirFederado } : {};
   const t = novoTorneio(base);
   salvarTorneio(tid, t); Store.set("placares/" + tid, { notas: {} }); definirAtual(tid); irPara("torneio"); toast("Torneio criado.");
   setTimeout(() => { const el = $("#t-nome"); if (el) { el.focus(); el.select(); } }, 50);
@@ -2215,7 +2318,7 @@ function vInscricoes() {
   <div class="seg"><label><input type="radio" name="i-m" value="todos" ${f.mostrar === "todos" ? "checked" : ""}>Todos</label><label><input type="radio" name="i-m" value="sim" ${f.mostrar === "sim" ? "checked" : ""}>Inscritos</label><label><input type="radio" name="i-m" value="nao" ${f.mostrar === "nao" ? "checked" : ""}>Não inscritos</label></div>
   <select id="i-cid" style="width:auto" aria-label="Cidade"><option value="">Todas as cidades</option>${cidades().map(c => `<option value="${esc(c)}" ${f.cidade === c ? "selected" : ""}>${esc(tc(c, 1))}</option>`).join("")}</select></div>
   <div class="bar"><button class="btn" data-act="ins-todos">Inscrever os ${lista.length} da lista</button><button class="btn" data-act="desins-todos">Retirar os ${lista.length} da lista</button></div>
-  <div class="tw"><table class="t"><thead><tr><th class="c" style="width:56px">Joga</th><th>Nome</th><th>Cidade</th><th class="c" title="Ano do torneio menos o ano de nascimento">Idade em ${anoRef(t)}</th><th class="c">Cat.</th><th class="c">Líder</th><th class="c hide-sm">Federado</th></tr></thead><tbody>
+  <div class="tw"><table class="t"><thead><tr><th class="c" style="width:56px">Joga</th><th>Nome</th><th>Cidade</th><th class="c" title="${esc(dicaIdade(t))}">${esc(rotIdade(t))}</th><th class="c">Cat.</th><th class="c">Líder</th><th class="c hide-sm">Federado</th></tr></thead><tbody>
   ${lista.map(([k, p]) => `<tr class="${p.genero === "F" ? "f" : ""}"><td class="c"><input type="checkbox" class="ins" data-k="${esc(k)}" ${insc.has(k) ? "checked" : ""} aria-label="Inscrever ${esc(tc(p.nome))}" style="width:20px;height:20px;accent-color:var(--pri)"></td>
   <td class="nm">${esc(nomeExib(p))} <span class="id">${esc(p.codigo)}</span></td><td>${esc(tc(p.cidade, 1))}</td><td class="c num">${idadeNoTorneio(p, t) ?? `<span class="tag warn">?</span>`}</td><td class="c">${esc(categoriaDe(p, t)) || `<span class="tag warn">?</span>`}</td>
   <td class="c">${togLider(k, p)}</td><td class="c hide-sm">${p.federado ? `<span class="fed on">${ic("check")}<span class="sr">Federado</span></span>` : `<span class="fed off">Não federado</span>`}</td></tr>`).join("") || `<tr><td colspan="7" class="empty">Nenhum jogador encontrado.</td></tr>`}
@@ -2511,6 +2614,7 @@ async function finalizarTorneio() {
   patchTorneio(S.atual, { finalizado: { em: new Date().toISOString() }, travado: true });
   S.resTab = "class"; render();
   await publicarFinal(true);
+  const tid = S.atual; S.recemFinalizado = tid; definirAtual(null); irPara("inicio");
 }
 /* Grava (ou baixa) os resultados finais do torneio atual */
 async function publicarFinal(aoFinalizar) {
@@ -2699,6 +2803,9 @@ document.addEventListener("click", e => {
     case "novo-torneio": criarTorneio(false); break;
     case "dup-torneio": criarTorneio(true); break;
     case "usar-t": definirAtual(el.dataset.id); break;
+    case "abrir-t": { definirAtual(el.dataset.id); const v = el.dataset.v || "torneio"; if (v === "resultados") S.resTab = "class"; irPara(v); break; }
+    case "fechar-fim": S.recemFinalizado = null; render(); break;
+    case "proximo-t": { const id = el.dataset.id; if (id && S.torneios[id]) { S.atual = id; criarTorneio(true); } else criarTorneio(false); S.recemFinalizado = null; break; }
     case "del-torneio": excluirTorneio(); break;
     case "add-cat": { const g = el.dataset.g; const cs = JSON.parse(JSON.stringify(t.categorias)); const max = Math.max(0, ...cs[g].map(c => +c.min)); cs[g].push({ nome: g + (cs[g].length + 1), min: max + 10 }); patchTorneio(S.atual, { categorias: cs }); render(); break; }
     case "del-cat": { const g = el.dataset.g; const cs = JSON.parse(JSON.stringify(t.categorias)); cs[g].splice(+el.dataset.i, 1); patchTorneio(S.atual, { categorias: cs }); render(); break; }
@@ -2752,8 +2859,9 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   const el = e.target; const t = T();
-  if (el.id === "tsel") { definirAtual(el.value); return; }
+  if (el.id === "tsel") { definirAtual(el.value || null); return; }
   if (el.id === "imp-pontos") { if (el.files[0]) importarPontos(el.files[0]); el.value = ""; return; }
+  if (el.name === "t-idade" && T()) { patchTorneio(S.atual, { regraIdade: el.value }); render(); toast(el.value === "data" ? "Categorias pela idade na data do torneio." : "Categorias pela idade que o jogador completa no ano."); return; }
   if (el.name === "t-agm") { patchTorneio(S.atual, { agremModo: el.value }); render(); return; }
   if (el.id === "t-agn") { patchTorneio(S.atual, { agremN: Math.max(1, Math.min(20, +el.value || 4)) }); render(); return; }
   if (el.id === "abrir-dados" || el.id === "abrir-dados2") { if (el.files[0]) abrirArquivoDados(el.files[0]); el.value = ""; return; }
@@ -2792,12 +2900,12 @@ document.addEventListener("change", e => {
 
 /* ============ Início ============ */
 async function iniciar() {
-  const v = location.hash.slice(1); if (VIEWS.some(x => x[0] === v)) S.view = v;
+  const v = location.hash.slice(1); if (v === "inicio" || VIEWS.some(x => x[0] === v)) S.view = v;
   render();
   await Store.init();
   const timer = setTimeout(() => { S.demora = true; render(); }, 10000);
   let got = { base: false, cfg: false, tor: false };
-  const pronto = () => { if (got.base && got.cfg && got.tor && S.carregando) { S.carregando = false; clearTimeout(timer); S.demora = false; if (!S.atual || !S.torneios[S.atual]) { const ids = Object.keys(S.torneios); if (ids.length) definirAtual(ids[0]); } else assinarPlacar(); render(); if (Store.mode === "local") iniciarVinculo(); } };
+  const pronto = () => { if (got.base && got.cfg && got.tor && S.carregando) { S.carregando = false; clearTimeout(timer); S.demora = false; if (S.atual && !S.torneios[S.atual]) S.atual = null; if (!S.atual) { const abertos = Object.entries(S.torneios).filter(([, x]) => !x.finalizado).sort((a, b) => String(b[1].datas?.[0] || "").localeCompare(String(a[1].datas?.[0] || ""))); if (abertos.length) definirAtual(abertos[0][0]); } else assinarPlacar(); render(); if (Store.mode === "local") iniciarVinculo(); } };
   Store.watchDoc(BASE_DOC, (d, md) => { S.players = (d && d.jogadores) || {}; if (!md || !md.fromCache) got.base = true; pronto(); if (!S.carregando && !$("#dlg").open) render(); }, e => { onDbErr(e); got.base = true; pronto(); });
   Store.watchDoc("config/marca", d => { S.marca = d || {}; renderTop(); setTimeout(migrarMarca, 0); }, () => { });
   Store.watchDoc("config/app", (d, md) => { const novo = d && d.atual; if (!md || !md.fromCache) got.cfg = true; if (novo && novo !== S.atual) { S.atual = novo; if (!S.carregando) assinarPlacar(); } pronto(); if (!S.carregando) render(); }, e => { onDbErr(e); got.cfg = true; pronto(); });
