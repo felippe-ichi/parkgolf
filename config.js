@@ -9,7 +9,7 @@ window.PG_CONFIG = {
   googleClientId: "1002476332195-945fcinkq66431af71tgluiocc5b2203.apps.googleusercontent.com",
   nomePasta: "Park Golf",
   ambiente: "",
-  contato: "",           /* ex.: "suporte@parkgolf.com.br" */
-  responsavel: "",       /* ex.: "Felippe Ichi" (nome de quem oferece o serviço) */
+  contato: "felippe_ichi@yahoo.com.br",           /* ex.: "suporte@parkgolf.com.br" */
+  responsavel: "Felippe Shigueyuki Ichi",       /* ex.: "Felippe Ichi" (nome de quem oferece o serviço) */
   marca: { nome: "IPGA", logo: "logo.gif" }
 };
