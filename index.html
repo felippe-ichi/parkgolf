@@ -323,6 +323,12 @@ button.fed:hover{background:var(--surface-3)}
 .versao .linkish{color:var(--side-muted);font-weight:500}
 .versao .amb{background:var(--flag);color:var(--flag-ink);border-radius:4px;padding:0 5px;font-weight:700}
 .nov ul{margin:4px 0 12px;padding-left:20px}
+.sedes{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.turma-h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:6px 0 2px}
+.turma-h:not(:first-child){margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.pl .dia small{display:block;font-size:7pt;font-weight:700;line-height:1.1}
+.badge .cp{flex-direction:column;align-items:flex-start!important;justify-content:center}
+.badge .cp small{display:block;font-size:6.5pt;font-weight:700}
 #print-root{display:none}
 
 /* Telas menores: barra lateral vira barra superior */
@@ -763,6 +769,15 @@ function analisarHIO(v, t) {
 }
 function listaHIO(v, t) { return analisarHIO(v, t).validos; }
 function snap(p) { return { codigo: p.codigo, nome: p.nome, sobrenome: p.sobrenome, genero: p.genero, cidade: p.cidade, nascimento: p.nascimento }; }
+/* ===== Duas sedes (cidades) =====
+   Os grupos são divididos em duas turmas. A turma 1 joga o 1º dia na sede 1 e o 2º dia na sede 2;
+   a turma 2 faz o inverso. Cada grupo sai do mesmo buraco nos dois dias. */
+function multiSede(t) { return !!(t && t.multiSede && Array.isArray(t.sedes) && t.sedes.length === 2); }
+function nomeSede(t, i) { return (t && t.sedes && t.sedes[i] && String(t.sedes[i].nome || "").trim()) || `Sede ${i + 1}`; }
+function sedeIdx(t, g, d) { return ((((g && g.turma) || 1) - 1) + (d - 1)) % 2; }
+function sedeDe(t, g, d) { return multiSede(t) ? nomeSede(t, sedeIdx(t, g, d)) : ""; }
+function rotulo(id) { return String(id ?? "").replace(/^\d+:/, ""); }
+function idGrupo(turma, campo, buraco, ordem) { return `${turma ? turma + ":" : ""}${campo}${buraco}-${ordem}`; }
 function sortearGrupos(t, players) {
   const lista = (t.inscritos || []).map(k => players[k] ? { ...players[k], key: k } : null).filter(Boolean);
   const N = lista.length; const G = nGrupos(N, t.porGrupo);
@@ -787,20 +802,28 @@ function sortearGrupos(t, players) {
     cand = cand.filter(g => ratio(g) === minR);
     cand[rnd(cand.length)].jog.push({ key: p.key, lider: false, snap: snap(p) });
   }
-  const slots = distribuirBuracos(G, t.campos, +t.buracos || 9);
-  const ordem = shuffle(grupos);
-  const out = slots.map((s, i) => ({ ...s, jogadores: ordenarGrupo(ordem[i].jog) }));
+  const ordem = shuffle(grupos); let out;
+  if (multiSede(t)) {
+    const n1 = Math.ceil(G / 2); out = [];
+    [[1, ordem.slice(0, n1)], [2, ordem.slice(n1)]].forEach(([tm, lst]) => {
+      distribuirBuracos(lst.length, t.campos, +t.buracos || 9).forEach((s, i) => out.push({ ...s, turma: tm, id: idGrupo(tm, s.campo, s.buraco, s.ordem), jogadores: ordenarGrupo(lst[i].jog) }));
+    });
+  } else {
+    const slots = distribuirBuracos(G, t.campos, +t.buracos || 9);
+    out = slots.map((s, i) => ({ ...s, jogadores: ordenarGrupo(ordem[i].jog) }));
+  }
   return { grupos: out, semLider: out.filter(g => !g.jogadores.some(j => j.lider)).length };
 }
 function ordenarGrupo(jog) { return jog.slice().sort((a, b) => (b.lider ? 1 : 0) - (a.lider ? 1 : 0)); }
-function ordenarGruposLista(gs) { return gs.slice().sort((a, b) => a.campo.localeCompare(b.campo) || a.buraco - b.buraco || a.ordem - b.ordem); }
+function ordenarGruposLista(gs) { return gs.slice().sort((a, b) => ((a.turma || 0) - (b.turma || 0)) || a.campo.localeCompare(b.campo) || a.buraco - b.buraco || a.ordem - b.ordem); }
 /* Próximo buraco para um grupo novo: o menos ocupado, seguindo a mesma ordem (A1, B2, C1, D2…) */
-function proximoSlot(gs, campos, H) {
+function proximoSlot(gs, campos, H, turma) {
+  if (turma) gs = gs.filter(g => (g.turma || 1) === turma);
   const cont = {};
   gs.forEach(g => { const k = g.campo + "|" + g.buraco; cont[k] = Math.max(cont[k] || 0, g.ordem); });
   const ord = ordemBuracos(campos, H).map(o => ({ ...o, n: cont[o.campo + "|" + o.buraco] || 0 }));
   const minN = Math.min(...ord.map(o => o.n)); const s = ord.find(o => o.n === minN);
-  return { campo: s.campo, buraco: s.buraco, ordem: s.n + 1, id: `${s.campo}${s.buraco}-${s.n + 1}` };
+  return { campo: s.campo, buraco: s.buraco, ordem: s.n + 1, id: idGrupo(turma, s.campo, s.buraco, s.n + 1), ...(turma ? { turma } : {}) };
 }
 /* Coloca um jogador no grupo mais vazio (evitando a mesma cidade, se pedido) */
 function encaixar(gs, k, p, players, evitarCidade, viraLiderSePossivel) {
@@ -837,7 +860,8 @@ function ajustarGrupos(t, players) {
   // Gente demais para os grupos: cria grupos novos tirando jogadores dos grupos maiores
   const H = +t.buracos || 9;
   while (gs.length < G) {
-    const slot = proximoSlot(gs, t.campos, H); const novo = { ...slot, jogadores: [] };
+    const tm = multiSede(t) ? (gs.filter(g => (g.turma || 1) === 1).length <= gs.filter(g => g.turma === 2).length ? 1 : 2) : 0;
+    const slot = proximoSlot(gs, t.campos, H, tm); const novo = { ...slot, jogadores: [] };
     const alvoTam = Math.floor(N / (gs.length + 1));
     while (novo.jogadores.length < Math.max(MIN_GRUPO, alvoTam)) {
       const max = Math.max(...gs.map(g => g.jogadores.length));
@@ -878,7 +902,7 @@ function classificar(t, players, notas) {
   (t.grupos || []).forEach(g => g.jogadores.forEach(j => {
     const p = players[j.key] || j.snap; const n = notas[j.key];
     const tt = totalDe(n, t);
-    const hl = listaHIO(n && n.hio, t); linhas.push({ key: j.key, p, grupo: g.id, cat: categoriaDe(p, t), ...tt, h: n && n.h, hio: hl.join(", "), hioLista: hl, hioN: hl.length });
+    const hl = listaHIO(n && n.hio, t); linhas.push({ key: j.key, p, grupo: rotulo(g.id), turma: g.turma || 0, cat: categoriaDe(p, t), ...tt, h: n && n.h, hio: hl.join(", "), hioLista: hl, hioN: hl.length });
   }));
   const porCat = {};
   todasCategorias(t).forEach(c => { porCat[c.nome] = []; });
@@ -1056,7 +1080,7 @@ function pendenciasBase(players) {
   out.total = new Set([...out.repetidos, ...out.semData, ...out.semGenero, ...out.semCidade]).size;
   return out;
 }
-if (typeof module !== "undefined") module.exports = { classificarAgremiacoes, listaHoleInOne, analisarHIO, ordemBuracos, listaHIO, distribuirBuracos, espalhar, sortearGrupos, nGrupos, categoriaDe, idadeNoTorneio, totalDe, classificar, analisarImportacao, aplicarImportacao, detectarCabecalho, lerData, novoTorneio, ajustarGrupos, pendenciasBase, proximoCodigo };
+if (typeof module !== "undefined") module.exports = { multiSede, sedeDe, rotulo, classificarAgremiacoes, listaHoleInOne, analisarHIO, ordemBuracos, listaHIO, distribuirBuracos, espalhar, sortearGrupos, nGrupos, categoriaDe, idadeNoTorneio, totalDe, classificar, analisarImportacao, aplicarImportacao, detectarCabecalho, lerData, novoTorneio, ajustarGrupos, pendenciasBase, proximoCodigo };
 
 /* ============ Google Drive pela internet (versão hospedada) ============
    Imita a parte usada da API de pastas do navegador (getFileHandle, entries, removeEntry...),
@@ -1380,6 +1404,7 @@ const hora = ms => new Date(ms).toLocaleString("pt-BR", { dateStyle: "short", ti
 function aoAlterarLocal() { if (Vinc.estado === "conectado") { clearTimeout(Vinc.timer); Vinc.timer = setTimeout(gravarVinculado, 2000); } }
 async function iniciarVinculo() {
   if (!FS_OK || Store.mode !== "local") return;
+  Vinc.base = await idbGet("base");
   let h;
   if (GD) { const desc = await idbGet("gdrive"); if (!desc) return; h = GDRIVE.pasta(desc); }
   else { h = await idbGet("pasta"); if (!h || h.kind !== "directory") return; }
@@ -1407,17 +1432,25 @@ async function lerDadosPasta(dir, aceitarCopias) {
   const f = await fh.getFile(); if (!f.size) return null;
   try { const d = JSON.parse(await f.text()); if (d && d.app === "torneios-park-golf" && d.docs) { d._origem = fh.name; return d; } return "invalido"; } catch (e) { return "invalido"; }
 }
-async function sincronizarAoConectar() {
+async function sincronizarAoConectar(forcar) {
   let d = null;
   try { d = await lerDadosPasta(); } catch (e) { if (e && e.name === "NetworkError") { Vinc.offline = true; renderTop(); return; } if (e && e.name === "NotAllowedError") { Vinc.estado = "precisa-permissao"; renderTop(); return; } Vinc.estado = "erro"; renderTop(); toast("Não foi possível ler a pasta do Drive. Verifique se ela ainda existe."); return; }
   if (d === "invalido") { Vinc.estado = "erro"; renderTop(); toast(`O arquivo “${NOME_DADOS}” da pasta não é um arquivo de dados válido.`); return; }
   const arqT = d && d.salvoEm ? Date.parse(d.salvoEm) : 0; const localT = metaNum("salvo");
   const temLocal = Object.keys(S.players).length + Object.keys(S.torneios).length > 0;
   let jaCarregado = ""; try { jaCarregado = sessionStorage.getItem("pg:carregado" + SUF) || ""; } catch (e) { }
-  if (d && arqT > localT + 1000 && jaCarregado !== String(d.salvoEm || "")) {
-    if (!temLocal || !alteradoSemSalvar()) { toast("Carregando os dados mais novos da pasta…"); carregarDados(d, false); return; }
-    const usarArq = await confirmar(`A pasta “${Vinc.nome}” tem dados mais novos, salvos em ${hora(arqT)}, provavelmente em outro computador. Este computador também tem alterações que ainda não foram para a pasta.\n\nUsar os dados da pasta substitui as alterações deste computador. Cancelar mantém as deste computador e regrava a pasta com elas.`, { titulo: "Dados diferentes", ok: "Usar os da pasta" });
-    if (usarArq) { carregarDados(d, false); return; }
+  /* forcar: o Drive avisou que o arquivo mudou (versão diferente), mesmo que o horário seja quase igual */
+  if (d && (forcar ? arqT !== localT : arqT > localT + 1000) && jaCarregado !== String(d.salvoEm || "")) {
+    if (!temLocal) { toast("Carregando os dados mais novos da pasta…"); await idbSet("base", d.docs); carregarDados(d, false); return; }
+    /* Outro aparelho gravou no Drive: junta com o que está aqui (ex.: duas sedes lançando pontos) e atualiza a tela sem recarregar.
+       Se este aparelho tinha algo que o Drive ainda não tem, grava de volta. */
+    const loc = (await coletarDados()).docs;
+    const junto = mesclarDocs(Vinc.base || {}, loc, d.docs);
+    const faltaNoDrive = !igual(Object.keys(junto).sort().map(k => [k, junto[k]]), Object.keys(d.docs).sort().map(k => [k, d.docs[k]]));
+    await aplicarDocs(junto); Vinc.base = d.docs; idbSet("base", d.docs);
+    localStorage.setItem(PGM + "salvo", String(arqT)); localStorage.setItem(PGM + "alterado", String(faltaNoDrive ? Date.now() : arqT));
+    if (faltaNoDrive) { if (alteradoSemSalvar()) toast("Alterações de outro aparelho foram juntadas às deste."); await gravarVinculado(); }
+    renderTop(); return;
   }
   if (!d || alteradoSemSalvar()) await gravarVinculado();
   renderTop();
@@ -1443,11 +1476,12 @@ async function gravarVinculado() {
   Vinc.gravando = true; renderTop();
   try {
     /* Google Drive pela internet: se outro aparelho gravou depois da nossa última leitura, sincroniza antes */
-    if (Vinc.handle.verificarRemoto && await Vinc.handle.verificarRemoto(NOME_DADOS)) { Vinc.gravando = false; await sincronizarAoConectar(); return; }
+    if (Vinc.handle.verificarRemoto && await Vinc.handle.verificarRemoto(NOME_DADOS)) { Vinc.gravando = false; await sincronizarAoConectar(true); return; }
     const d = await coletarDados();
     await escreverArquivo(Vinc.handle, NOME_DADOS, JSON.stringify(d));
     Vinc.offline = false;
     localStorage.setItem(PGM + "salvo", String(Date.parse(d.salvoEm))); Vinc.ultimo = Date.now();
+    Vinc.base = d.docs; idbSet("base", d.docs);
     try {
       await escreverArquivo(Vinc.handle, NOME_XLSX, await gerarConsolidado(d));
       /* Uma planilha por torneio, com o nome do torneio; na primeira gravação, todos; depois, o atual */
@@ -1517,6 +1551,7 @@ async function vincularPasta() {
   }
   Vinc.handle = dir; Vinc.nome = dir.name; Vinc.estado = "conectado"; await idbSet("pasta", dir); await idbSet("arquivo", null);
   $("#dlg").close();
+  if (usarPasta) await idbSet("base", d.docs);
   if (usarPasta) { if (d._origem && d._origem !== NOME_DADOS) try { sessionStorage.setItem("pg:origem" + SUF, d._origem); } catch (e) { } carregarDados(d, d._origem && d._origem !== NOME_DADOS); }
   else { await gravarVinculado(); if (Vinc.estado === "conectado") toast(`Pronto: dados e planilha consolidada agora são gravados na pasta “${dir.name}”.`); }
 }
@@ -1541,7 +1576,7 @@ async function vincularGoogle() {
   }
   Vinc.handle = dir; Vinc.nome = dir.name; Vinc.estado = "conectado"; await idbSet("gdrive", dir.descritor());
   if ($("#dlg").open) $("#dlg").close();
-  if (usarPasta) carregarDados(d, false);
+  if (usarPasta) { await idbSet("base", d.docs); carregarDados(d, false); }
   else { await gravarVinculado(); if (Vinc.estado === "conectado") toast(`Pronto: os dados agora ficam no Google Drive, na pasta “${dir.name}”.`); }
 }
 async function desvincular() {
@@ -1550,11 +1585,56 @@ async function desvincular() {
   Object.assign(Vinc, { handle: null, nome: "", estado: "nenhum" }); renderTop(); toast(GD ? "Você saiu da conta Google." : "Pasta desconectada.");
 }
 
+/* ===== Junção de alterações feitas em dois aparelhos =====
+   base: o que estava no Drive na última sincronização; loc: este aparelho; rem: o Drive agora.
+   Pontos: por jogador, vale o lançamento mais recente. Jogadores: por jogador. Demais dados: por campo. */
+const igual = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+function mesclar3(b, l, r) {
+  if (igual(l, r)) return l;
+  if (igual(l, b)) return r;
+  if (igual(r, b)) return l;
+  if (l && r && typeof l === "object" && typeof r === "object" && !Array.isArray(l) && !Array.isArray(r)) {
+    const v = { ...r }; b = b || {};
+    Object.keys(l).forEach(k => { if (!igual(l[k], b[k])) v[k] = l[k]; });
+    Object.keys(b).forEach(k => { if (!(k in l) && igual(r[k], b[k])) delete v[k]; });
+    return v;
+  }
+  return l;
+}
+function mesclarDocs(base, loc, rem) {
+  const out = {};
+  new Set([...Object.keys(loc), ...Object.keys(rem)]).forEach(p => {
+    const b = base[p], l = loc[p], r = rem[p]; let v;
+    if (igual(l, r)) v = l;
+    else if (p.startsWith("placares/")) {
+      const nl = (l && l.notas) || {}, nr = (r && r.notas) || {}, notas = {};
+      new Set([...Object.keys(nl), ...Object.keys(nr)]).forEach(k => { const a = nl[k], c = nr[k]; notas[k] = a === undefined ? c : c === undefined ? a : igual(a, c) ? a : ((+c.em || 0) > (+a.em || 0) ? c : a); });
+      v = { ...(r || {}), ...(l || {}), notas };
+    } else if (p === "base/jogadores" && l && r) {
+      const jb = (b && b.jogadores) || {}, jl = l.jogadores || {}, jr = r.jogadores || {}, jog = {};
+      new Set([...Object.keys(jl), ...Object.keys(jr)]).forEach(k => { const x = mesclar3(jb[k], jl[k], jr[k]); if (x) jog[k] = x; });
+      v = { ...r, ...l, jogadores: jog };
+    } else v = mesclar3(b, l, r);
+    if (v !== undefined && v !== null) out[p] = v;
+  });
+  return out;
+}
+/* Troca os dados deste aparelho e atualiza a tela, sem recarregar a página */
+async function aplicarDocs(docs) {
+  const antes = Object.keys(Store.mem);
+  await Store.substituirTudo(docs);
+  new Set([...antes, ...Object.keys(docs)]).forEach(p => Store._emit(p));
+}
+/* Com o Google Drive, confere a cada 30 segundos se outro aparelho gravou algo */
+setInterval(async () => {
+  if (document.visibilityState !== "visible" || Vinc.estado !== "conectado" || !Vinc.handle || !Vinc.handle.verificarRemoto || Vinc.gravando || !navigator.onLine) return;
+  try { if (await Vinc.handle.verificarRemoto(NOME_DADOS)) await sincronizarAoConectar(true); } catch (e) { }
+}, 30000);
 window.addEventListener("online", () => { if (Vinc.estado === "conectado") { Vinc.offline = false; gravarVinculado(); } renderTop(); });
 window.addEventListener("offline", () => renderTop());
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState !== "visible" || Vinc.estado !== "conectado" || !Vinc.handle || !Vinc.handle.verificarRemoto || Vinc.gravando) return;
-  try { if (await Vinc.handle.verificarRemoto(NOME_DADOS)) await sincronizarAoConectar(); } catch (e) { }
+  try { if (await Vinc.handle.verificarRemoto(NOME_DADOS)) await sincronizarAoConectar(true); } catch (e) { }
 });
 /* ============ Planilha consolidada (todos os torneios) ============ */
 function nomeArquivoTorneio(t) {
@@ -1610,8 +1690,8 @@ async function gerarConsolidado(dados, soTorneio, so) {
   };
   if (soTorneio) {
     const t = (tors[0] || {}).t || {};
-    const gr = [["GRUPO", "CAMPO", "BURACO", "ORDEM NO GRUPO", "LÍDER", "ID", "NOME COMPLETO", "CIDADE", "GÊNERO", "IDADE", "CATEGORIA"]];
-    ordenarGruposLista(t.grupos || []).forEach(g => g.jogadores.forEach((j, i) => { const p = players[j.key] || j.snap; gr.push([g.id, g.campo, g.buraco, i + 1, j.lider ? "SIM" : "", p.codigo, `${p.nome} ${p.sobrenome}`.trim(), p.cidade, p.genero, idadeNoTorneio(p, t) ?? "", categoriaDe(p, t)]); }));
+    const gr = [["GRUPO", "TURMA", "SEDE 1º DIA", "SEDE 2º DIA", "CAMPO", "BURACO", "ORDEM NO GRUPO", "LÍDER", "ID", "NOME COMPLETO", "CIDADE", "GÊNERO", "IDADE", "CATEGORIA"]];
+    ordenarGruposLista(t.grupos || []).forEach(g => g.jogadores.forEach((j, i) => { const p = players[j.key] || j.snap; gr.push([rotulo(g.id), multiSede(t) ? (g.turma || "") : "", multiSede(t) ? sedeDe(t, g, 1) : "", multiSede(t) && t.dias == 2 ? sedeDe(t, g, 2) : "", g.campo, g.buraco, i + 1, j.lider ? "SIM" : "", p.codigo, `${p.nome} ${p.sobrenome}`.trim(), p.cidade, p.genero, idadeNoTorneio(p, t) ?? "", categoriaDe(p, t)]); }));
     if (so === "agrem") { aba("Agremiações", agr); }
     else { aba("Resumo", resumo); aba("Resultados", res); aba("Premiação", prem); aba("Agremiações", agr); aba("Holes in one", hio); aba("Grupos", gr); }
     wb.Props = { Title: `${t.nome || "Torneio"} - Resultados`, CreatedDate: new Date() };
@@ -1643,7 +1723,7 @@ async function historicoJogador(key) {
     if (!g && !(t.inscritos || []).includes(key)) continue;
     let l = null;
     if (g) { const { linhas, porCat } = classificar(t, S.players, await notasDoTorneio(tid)); l = linhas.find(x => x.key === key); if (l) { const arr = porCat[l.cat || "Sem categoria"] || []; const m = arr.find(x => x.key === key); if (m) l = m; } }
-    out.push({ tid, t, grupo: g ? g.id : "", cat: l ? l.cat : categoriaDe(S.players[key], t), total: l ? l.total : null, pos: l ? l.pos : null, hio: l ? l.hio : "", hioN: l ? l.hioN : 0, lider: g ? g.jogadores.find(j => j.key === key).lider : false });
+    out.push({ tid, t, grupo: g ? rotulo(g.id) : "", cat: l ? l.cat : categoriaDe(S.players[key], t), total: l ? l.total : null, pos: l ? l.pos : null, hio: l ? l.hio : "", hioN: l ? l.hioN : 0, lider: g ? g.jogadores.find(j => j.key === key).lider : false });
   }
   return out.sort((a, b) => String(b.t.datas?.[0] || "").localeCompare(String(a.t.datas?.[0] || "")));
 }
@@ -1759,8 +1839,9 @@ function semTorneio(msg) { return `<div class="panel empty"><p>${msg || "Crie um
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
 
 /* ============ Versão ============ */
-const APP_VERSAO = "1.0.1";
+const APP_VERSAO = "1.1.0";
 const NOVIDADES = [
+  ["1.1.0", "03/12/2026", ["Torneio em duas sedes (cidades): grupos divididos em duas turmas que trocam de sede no 2º dia, saindo do mesmo buraco.", "Lançamento de pontos filtrado por sede e dia, para cada cidade lançar os seus.", "Impressos por sede: marcadores e súmulas de cada cidade; cartões e crachás mostram onde o jogador joga em cada dia.", "Dois aparelhos lançando pontos ao mesmo tempo: as alterações são juntadas no Google Drive, sem uma apagar a outra."]],
   ["1.0.1", "02/12/2026", ["Marcador de pontuação com mais de 9 buracos por campo sai em folha inteira, sem cortar buracos."]],
   ["1.0.0", "02/12/2026", ["Primeira versão para uso oficial.", "Nomes em maiúsculas e minúsculas na tela, ícones e novo cabeçalho das páginas.", "Líder e federado mais discretos, com marcação em lote.", "Identidade da organização (nome e logo) na tela e nos impressos.", "Classificação por agremiação, tabela de hole in one e finalização do torneio com resultados no Google Drive.", "Login com Google, uso sem internet e aplicativo instalável."]]
 ];
@@ -2070,6 +2151,11 @@ function vTorneio() {
       <div class="field"><label class="f" for="t-bur">Buracos por campo</label><input type="number" id="t-bur" min="1" max="18" value="${esc(t.buracos)}" style="max-width:120px"></div>
     </div>
     <p class="muted small">Capacidade com 1 grupo por buraco: ${t.campos.length * t.buracos} grupos (${t.campos.length * t.buracos * t.porGrupo} jogadores). Os grupos ocupam os buracos sempre a partir do A1, alternando buracos e revezando entre os campos (A1, B2, C1, D2, A3, B4…). Acima da capacidade, os que sobram ganham um segundo lugar nos buracos na mesma ordem.</p>
+    <div class="sedes">
+      <label class="chk"><input type="checkbox" id="t-multi" ${t.multiSede ? "checked" : ""}> Torneio em duas sedes (cidades)</label>
+      ${t.multiSede ? `<div class="row2" style="margin-top:6px"><div class="field"><label class="f" for="t-sede0">Sede 1</label><input type="text" id="t-sede0" data-sede="0" value="${esc((t.sedes || [])[0] ? t.sedes[0].nome : "")}" placeholder="ex.: Ponta Grossa"></div><div class="field"><label class="f" for="t-sede1">Sede 2</label><input type="text" id="t-sede1" data-sede="1" value="${esc((t.sedes || [])[1] ? t.sedes[1].nome : "")}" placeholder="ex.: Curitiba"></div></div>
+      <p class="muted small" style="margin:0">Os grupos são divididos em duas turmas. A <b>turma 1</b> joga o 1º dia em ${esc(nomeSede(t, 0))}${t.dias == 2 ? ` e o 2º dia em ${esc(nomeSede(t, 1))}` : ""}; a <b>turma 2</b> faz o inverso. Cada grupo sai do mesmo buraco nos dois dias, e cada sede usa os campos e buracos definidos acima.${t.dias != 2 ? " Com 1 dia, cada turma joga só na sua sede." : ""}</p>` : ""}
+    </div>
     ${sorteado ? `<p class="note warn small">${estaTravado(t) ? "Os grupos estão travados. Mudar campos, buracos ou o tamanho dos grupos ajusta os grupos atuais sem novo sorteio; para redistribuir tudo, use Sortear de novo na tela Grupos." : "Mudar campos, buracos ou o tamanho dos grupos refaz o sorteio automaticamente."}</p>` : ""}
   </div>
   <h2>Categorias por idade</h2>
@@ -2150,8 +2236,11 @@ function vGrupos() {
     <p class="muted small">Depois do primeiro sorteio, os grupos são refeitos ao acaso sozinhos a cada mudança nas inscrições, sempre com no mínimo ${MIN_GRUPO} jogadores por grupo.</p></div>`;
   }
   const dif = diffInscricoes(t); const semL = gs.filter(g => !g.jogadores.some(j => j.lider)).length;
-  const porBur = {}; gs.forEach(g => { (porBur[g.campo + g.buraco] = porBur[g.campo + g.buraco] || []).push(g); });
-  const mapa = t.campos.map(c => `<div class="course" style="--h:${t.buracos}"><div class="cl" aria-label="Campo ${c}">${c}</div>${Array.from({ length: t.buracos }, (_, h) => { const lst = porBur[c + (h + 1)] || []; return `<div class="hole ${lst.length ? "" : "empty-h"} ${lst.length > 1 ? "dbl" : ""}"><span class="hn">${c}${h + 1}</span>${lst.map(g => `<button class="gchip ${g.jogadores.some(j => j.lider) ? "" : "nolider"}" data-act="ver-grupo" data-id="${esc(g.id)}" title="Ver grupo ${esc(g.id)}">${esc(g.id)}<span class="sz">${g.jogadores.length}</span></button>`).join("")}</div>`; }).join("")}</div>`).join("");
+  const ms = multiSede(t);
+  const mapaDe = gsub => { const porBur = {}; gsub.forEach(g => { (porBur[g.campo + g.buraco] = porBur[g.campo + g.buraco] || []).push(g); }); return t.campos.map(c => `<div class="course" style="--h:${t.buracos}"><div class="cl" aria-label="Campo ${c}">${c}</div>${Array.from({ length: t.buracos }, (_, h) => { const lst = porBur[c + (h + 1)] || []; return `<div class="hole ${lst.length ? "" : "empty-h"} ${lst.length > 1 ? "dbl" : ""}"><span class="hn">${c}${h + 1}</span>${lst.map(g => `<button class="gchip ${g.jogadores.some(j => j.lider) ? "" : "nolider"}" data-act="ver-grupo" data-id="${esc(g.id)}" title="Ver grupo ${esc(rotulo(g.id))}">${esc(rotulo(g.id))}<span class="sz">${g.jogadores.length}</span></button>`).join("")}</div>`; }).join("")}</div>`).join(""); };
+  const turmaTxt = tm => `Turma ${tm}: 1º dia em ${nomeSede(t, tm - 1)}${t.dias == 2 ? `, 2º dia em ${nomeSede(t, tm % 2)}` : ""}`;
+  const mapa = ms ? [1, 2].map(tm => { const sub = gs.filter(g => (g.turma || 1) === tm); return `<div class="turma-h"><b>${esc(turmaTxt(tm))}</b><span class="muted small">${plural(sub.length, "grupo")}, ${plural(sub.reduce((a, g) => a + g.jogadores.length, 0), "jogador", "jogadores")}</span></div>${mapaDe(sub)}`; }).join("") : mapaDe(gs);
+  const semTurma = ms && gs.some(g => !g.turma);
   const tam = {}; gs.forEach(g => { tam[g.jogadores.length] = (tam[g.jogadores.length] || 0) + 1; });
   return `<h1>Grupos</h1>
   <p class="lead">Sorteado em ${t.sorteadoEm ? new Date(t.sorteadoEm).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"}. Clique num grupo para ver os jogadores, mover alguém ou trocar o líder.</p>
@@ -2159,11 +2248,12 @@ function vGrupos() {
   ${estaTravado(t) ? `<div class="note ok"><b>Grupos travados.</b> ${temPontos() ? "Já há pontos lançados, então" : "Enquanto estiverem travados,"} mudanças nas inscrições só encaixam ou retiram jogadores, sem refazer o sorteio; grupos com menos de ${MIN_GRUPO} são desfeitos e, se sobrar gente, um grupo novo é criado. ${temPontos() ? "" : `<button class="btn sm" data-act="travar">Destravar</button>`}</div>` : `<div class="note warn"><b>Sorteio automático ligado.</b> A cada inscrição ou retirada, os grupos são refeitos ao acaso, com no mínimo ${MIN_GRUPO} jogadores. Trave os grupos antes de imprimir para não mudarem mais. <button class="btn sm pri" data-act="travar">Travar grupos</button></div>`}
   ${semL ? `<div class="note bad">${plural(semL, "grupo está", "grupos estão")} sem líder (contorno vermelho no mapa). Abra o grupo e escolha um líder.</div>` : ""}
   ${dif.novos || dif.saiu ? `<div class="note warn">As inscrições mudaram depois do sorteio: ${dif.novos ? plural(dif.novos, "novo inscrito", "novos inscritos") : ""}${dif.novos && dif.saiu ? " e " : ""}${dif.saiu ? plural(dif.saiu, "removido", "removidos") : ""}. <button class="btn sm pri" data-act="ajustar">Encaixar sem refazer o sorteio</button></div>` : ""}
+  ${semTurma ? `<div class="note warn row">${ic("alert")}<span class="nt">O torneio agora tem duas sedes, mas os grupos foram sorteados antes. Use <b>Sortear de novo</b> para dividi-los entre as sedes.</span></div>` : ""}
   <div class="map" role="region" aria-label="Mapa de saída por campo e buraco">${mapa}</div>
   <div class="legend"><span><i style="background:var(--surface);border:1px solid var(--line)"></i>1 grupo no buraco</span><span><i style="background:var(--surface);border:2px solid var(--flag)"></i>2 grupos no buraco (o -2 sai depois do -1)</span><span><i style="border:1px dashed var(--line)"></i>buraco livre</span></div>
   <div class="bar" style="margin-top:18px"><button class="btn pri" data-go="impressos">Gerar impressos</button><button class="btn" data-act="exp-grupos">Baixar grupos em Excel</button><label class="chk" style="margin-left:8px"><input type="checkbox" id="g-cid" ${t.evitarCidade ? "checked" : ""}> Evitar mesma cidade no grupo</label><button class="btn danger" data-act="sortear" style="margin-left:auto">Sortear de novo</button></div>
   <h2>Lista de grupos</h2>
-  <div class="groups">${gs.map(g => `<div class="gcard"><h4><span class="code">${esc(g.id)}</span><button class="btn sm ghost" data-act="ver-grupo" data-id="${esc(g.id)}">Editar</button></h4><ol>${g.jogadores.map(j => { const p = P(j.key, j.snap); return `<li class="${p.genero === "F" ? "f" : ""}">${esc(nomeExib(p))} <span class="muted small">${esc(categoriaDe(p, t))}</span>${j.lider ? ` <span class="tag lider">líder</span>` : ""}</li>`; }).join("")}</ol></div>`).join("")}</div>`;
+  <div class="groups">${gs.map(g => `<div class="gcard"><h4><span><span class="code">${esc(rotulo(g.id))}</span>${ms && g.turma ? ` <span class="muted small">turma ${g.turma}</span>` : ""}</span><button class="btn sm ghost" data-act="ver-grupo" data-id="${esc(g.id)}">Editar</button></h4><ol>${g.jogadores.map(j => { const p = P(j.key, j.snap); return `<li class="${p.genero === "F" ? "f" : ""}">${esc(nomeExib(p))} <span class="muted small">${esc(categoriaDe(p, t))}</span>${j.lider ? ` <span class="tag lider">líder</span>` : ""}</li>`; }).join("")}</ol></div>`).join("")}</div>`;
 }
 async function fazerSorteio() {
   const t = T(); if (!t) return;
@@ -2203,7 +2293,7 @@ function abrirGrupo(id) {
   const t = T(); const g = (t.grupos || []).find(x => x.id === id); if (!g) return;
   const outros = ordenarGruposLista(t.grupos).filter(x => x.id !== id);
   const d = $("#dlg");
-  d.innerHTML = `<div class="dlg-h"><h3>Grupo ${esc(g.id)} <span class="muted small">campo ${esc(g.campo)}, buraco ${g.buraco}${g.ordem > 1 ? ", sai em " + g.ordem + "º" : ""}</span></h3><button class="x" data-act="fechar" aria-label="Fechar">×</button></div>
+  d.innerHTML = `<div class="dlg-h"><h3>Grupo ${esc(rotulo(g.id))} <span class="muted small">campo ${esc(g.campo)}, buraco ${g.buraco}${g.ordem > 1 ? ", sai em " + g.ordem + "º" : ""}${multiSede(t) && g.turma ? ` · turma ${g.turma}: 1º dia em ${esc(sedeDe(t, g, 1))}` : ""}</span></h3><button class="x" data-act="fechar" aria-label="Fechar">×</button></div>
   <div class="dlg-b"><div class="tw"><table class="t"><thead><tr><th>Jogador</th><th class="c">Cat.</th><th class="c">Líder</th><th>Mover para</th></tr></thead><tbody>
   ${g.jogadores.map(j => { const p = P(j.key, j.snap); return `<tr class="${p.genero === "F" ? "f" : ""}"><td class="nm">${esc(nomeExib(p))}<div class="muted small" style="font-weight:400">${esc(tc(p.cidade, 1))}${(S.players[j.key] || {}).lider ? ", perfil de líder" : ""}</div></td><td class="c">${esc(categoriaDe(p, t))}</td>
   <td class="c">${j.lider ? `<span class="tag lider">líder</span>` : `<button class="btn sm" data-act="set-lider" data-g="${esc(g.id)}" data-k="${esc(j.key)}">Tornar líder</button>`}</td>
@@ -2248,6 +2338,7 @@ function vImpressos() {
   <div class="docs">${DOCS.map(([k, n, d]) => `<label class="doc"><input type="checkbox" data-doc="${k}" ${S.docs[k] ? "checked" : ""}><div><b>${n}</b><span>${d}</span></div></label>`).join("")}</div>
   <div class="panel" style="margin-top:14px"><div class="row2">
     ${t.dias == 2 ? `<div class="field"><span class="f">Dias (marcadores e súmulas)</span><div class="seg"><label><input type="radio" name="p-dia" value="todos" ${S.printDia === "todos" ? "checked" : ""}>Os 2 dias</label><label><input type="radio" name="p-dia" value="1" ${S.printDia === "1" ? "checked" : ""}>1º dia</label><label><input type="radio" name="p-dia" value="2" ${S.printDia === "2" ? "checked" : ""}>2º dia</label></div></div>` : ""}
+    ${multiSede(t) ? `<div class="field"><label class="f" for="p-sede">Sede (marcadores e súmulas)</label><select id="p-sede" style="width:auto"><option value="">As duas sedes</option><option value="0" ${S.printSede === "0" ? "selected" : ""}>${esc(nomeSede(t, 0))}</option><option value="1" ${S.printSede === "1" ? "selected" : ""}>${esc(nomeSede(t, 1))}</option></select><p class="muted small" style="margin:4px 0 0">Cada cidade imprime só os grupos que jogam lá em cada dia.</p></div>` : ""}
     <div class="field"><span class="f">Marcadores</span><label class="chk"><input type="checkbox" id="p-mpj" ${S.marcadorPorJogador ? "checked" : ""}> Uma cópia por jogador, com o nome de quem marca</label></div>
   </div>
   <div class="bar"><button class="btn" data-act="baixar-print" ${sel.length > 1 ? "" : "disabled"}>Baixar todos os marcados num arquivo só</button><span class="muted small" id="p-count"></span></div>
@@ -2298,6 +2389,8 @@ async function baixar(filename, data) {
 /* ---- Geradores das folhas ---- */
 function jogadoresDoTorneio(t) { const out = []; ordenarGruposLista(t.grupos || []).forEach(g => g.jogadores.forEach((j, i) => out.push({ ...j, p: P(j.key, j.snap), g, idx: i }))); return out; }
 function chunk(a, n) { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; }
+/* Filtro de sede nos marcadores e súmulas: cada cidade imprime só os grupos que jogam lá em cada dia */
+function naSedeImpressa(t, g, d) { return !multiSede(t) || S.printSede === undefined || S.printSede === "" || String(sedeIdx(t, g, d)) === S.printSede; }
 function diasImprimir(t) { if (t.dias != 2) return [1]; return S.printDia === "todos" ? [1, 2] : [+S.printDia]; }
 function dataDia(t, d) { return t.datas?.[d - 1] || ""; }
 function gerarDoc(k, t) {
@@ -2312,8 +2405,8 @@ function gerarDoc(k, t) {
       <tr class="r-id"><td colspan="2" rowspan="2" class="id">${esc(p.codigo)}</td><td class="gen">${esc(p.genero)}</td><td colspan="2" class="ida">${idadeNoTorneio(p, t) ?? ""}</td></tr>
       <tr class="r-cid"><td colspan="3" class="cid">${esc(p.cidade)}</td></tr>
       <tr class="r-cp"><td colspan="2" rowspan="2" class="pcat">${esc(categoriaDe(p, t))}</td><td colspan="3" class="cpl">Campo de partida</td></tr>
-      <tr class="r-cc"><td colspan="3" class="cc hl">${esc(j.g.id)}</td></tr>
-      <tr class="r-dia"><td></td><td colspan="2" class="dia">1º DIA</td><td colspan="2" class="dia">2º DIA</td></tr>
+      <tr class="r-cc"><td colspan="3" class="cc hl">${esc(rotulo(j.g.id))}</td></tr>
+      <tr class="r-dia"><td></td><td colspan="2" class="dia">1º DIA${multiSede(t) ? `<small>${esc(sedeDe(t, j.g, 1))}</small>` : ""}</td><td colspan="2" class="dia">2º DIA${multiSede(t) && t.dias == 2 ? `<small>${esc(sedeDe(t, j.g, 2))}</small>` : ""}</td></tr>
       ${t.campos.map(c => `<tr class="r-cmp"><td class="let">${c}</td><td colspan="2"></td><td colspan="2"></td></tr>`).join("")}
       <tr class="r-soma"><td class="lab">SOMA</td><td colspan="2"></td><td colspan="2"></td></tr>
       <tr class="r-ho"><td class="lab">H.O.</td><td></td><td></td><td></td><td></td></tr>
@@ -2327,18 +2420,18 @@ function gerarDoc(k, t) {
       <div><span class="np">Nº PART.</span><span class="id">${esc(p.codigo)}</span><span class="ct">${esc(categoriaDe(p, t))}</span></div>
       <div><span class="n1">${esc(p.nome)}</span><span class="n2">${esc(p.sobrenome)}</span></div>
       <div><span class="cid">${esc(p.cidade)}</span><span class="g">${esc(p.genero)}</span></div>
-      <div><span class="cp">CAMPO DE PARTIDA</span><span class="cc hl">${esc(j.g.id)}</span></div></div>`; }).join("")}</div></div>`).join("");
+      <div><span class="cp">CAMPO DE PARTIDA${multiSede(t) ? `<small>1º dia: ${esc(sedeDe(t, j.g, 1))}${t.dias == 2 ? ` · 2º: ${esc(sedeDe(t, j.g, 2))}` : ""}</small>` : ""}</span><span class="cc hl">${esc(rotulo(j.g.id))}</span></div></div>`; }).join("")}</div></div>`).join("");
   }
   if (k === "sumulas") {
     /* Igual à aba GRUPOS: registro de pontuação por jogador, 2 grupos por folha */
     const gs = ordenarGruposLista(t.grupos); const blocos = [];
-    diasImprimir(t).forEach(d => gs.forEach(g => blocos.push({ g, d })));
+    diasImprimir(t).forEach(d => gs.forEach(g => { if (naSedeImpressa(t, g, d)) blocos.push({ g, d }); }));
     const C = t.campos;
     return chunk(blocos, 2).map(pg => `<div class="sheet sm-sheet">${pg.map(({ g, d }) => `<div class="smg ${g.jogadores.length > 4 ? "compact" : ""}">
-      <div class="sm-ti">REGISTRO DE PONTUAÇÃO DO COMPETIDOR - ${d}º DIA</div>
+      <div class="sm-ti">REGISTRO DE PONTUAÇÃO DO COMPETIDOR - ${d}º DIA${multiSede(t) ? ` - ${esc(sedeDe(t, g, d).toUpperCase())}` : ""}</div>
       ${g.jogadores.map((j, i) => { const p = P(j.key, j.snap); return `<table class="sm-t">
         <colgroup><col style="width:10.5%"><col style="width:${38.5 - (C.length - 4) * 5.3}%"><col style="width:13.3%">${C.map(() => `<col style="width:5.3%">`).join("")}<col style="width:6.9%"><col style="width:10.6%"></colgroup>
-        <tr class="sm-top"><td class="gen">${esc(p.genero)}</td>${i === 0 ? `<td class="grp">GRUPO</td><td class="gcode">${esc(g.id)}</td>` : `<td class="nb"></td><td class="nb"></td>`}<td class="ord" colspan="2">${i + 1}º</td><td class="nb" colspan="${C.length - 2}"></td>${i === 0 ? `<td class="dt" colspan="2">${fmtDate(dataDia(t, d))}</td>` : `<td class="nb" colspan="2"></td>`}</tr>
+        <tr class="sm-top"><td class="gen">${esc(p.genero)}</td>${i === 0 ? `<td class="grp">GRUPO</td><td class="gcode">${esc(rotulo(g.id))}</td>` : `<td class="nb"></td><td class="nb"></td>`}<td class="ord" colspan="2">${i + 1}º</td><td class="nb" colspan="${C.length - 2}"></td>${i === 0 ? `<td class="dt" colspan="2">${fmtDate(dataDia(t, d))}</td>` : `<td class="nb" colspan="2"></td>`}</tr>
         <tr class="sm-h"><th>Nº</th><th>NOME</th><th></th>${C.map(c => `<th>${c}</th>`).join("")}<th>SOMA</th><th class="hio">HOLE IN ONE</th></tr>
         <tr class="sm-d ${fc(p)}"><td class="id">${esc(p.codigo)}</td><td class="n">${esc(p.nome)}</td><td class="n">${esc(p.sobrenome)}</td>${C.map(() => "<td></td>").join("")}<td></td><td></td></tr>
       </table><div class="sm-sig">ASSINATURA DO JOGADOR <span></span></div>`; }).join("")}
@@ -2348,6 +2441,7 @@ function gerarDoc(k, t) {
     /* Igual à aba MARCADOR: um marcador por jogador (dono), 2 por folha em pé */
     const gs = ordenarGruposLista(t.grupos); const blocos = [];
     diasImprimir(t).forEach(d => gs.forEach(g => {
+      if (!naSedeImpressa(t, g, d)) return;
       const donos = S.marcadorPorJogador ? g.jogadores : [null];
       donos.forEach(dono => blocos.push({ g, d, dono }));
     }));
@@ -2373,19 +2467,19 @@ function gerarDoc(k, t) {
       const pd = dono ? P(dono.key, dono.snap) : null;
       const span = 1 + 2 * C.length;
       const cabEsq = `<td colspan="${span}" class="dono">${pd ? esc(pd.nome + " " + pd.sobrenome) : ""}</td>`;
-      const cabDir = `<td colspan="${1 + C.length}" class="gcode"><span>${esc(g.id)}</span></td><td colspan="${C.length}" class="dt">${fmtDate(dataDia(t, d))}</td>`;
-      return `<div class="mk"><div class="mk-ti">${esc(t.nome)} - ${d}º DIA</div><div class="mk-halves">${pares.map((pr, i) => metade(pr, g, i === 0 ? cabEsq : i === 1 ? cabDir : `<td colspan="${span}"></td>`)).join("")}</div></div>`;
+      const cabDir = `<td colspan="${1 + C.length}" class="gcode"><span>${esc(rotulo(g.id))}</span></td><td colspan="${C.length}" class="dt">${fmtDate(dataDia(t, d))}</td>`;
+      return `<div class="mk"><div class="mk-ti">${esc(t.nome)} - ${d}º DIA${multiSede(t) ? ` - ${esc(sedeDe(t, g, d).toUpperCase())}` : ""}</div><div class="mk-halves">${pares.map((pr, i) => metade(pr, g, i === 0 ? cabEsq : i === 1 ? cabDir : `<td colspan="${span}"></td>`)).join("")}</div></div>`;
     }).join("")}</div>`).join("");
   }
   if (k === "tabela") {
     const gs = ordenarGruposLista(t.grupos);
-    return `<div class="sheet flow lst"><h5><span>${logoImpresso()}${esc(t.nome)}</span><span>${fmtDate(t.datas?.[0])}</span></h5><table><thead><tr><th>Grupo</th><th>ID</th><th>Nome</th><th>Sobrenome</th><th class="c">Gên.</th><th>Cidade</th><th class="c">Cat.</th><th class="c">Líder</th></tr></thead><tbody>
-    ${gs.map(g => g.jogadores.map((j, i) => { const p = P(j.key, j.snap); return `<tr class="${i === 0 ? "gs" : ""} ${fc(p)}"><td><b>${i === 0 ? esc(g.id) : ""}</b></td><td>${esc(p.codigo)}</td><td>${esc(p.nome)}</td><td>${esc(p.sobrenome)}</td><td class="c">${esc(p.genero)}</td><td>${esc(p.cidade)}</td><td class="c">${esc(categoriaDe(p, t))}</td><td class="c">${j.lider ? "LÍDER" : ""}</td></tr>`; }).join("")).join("")}</tbody></table></div>`;
+    return `<div class="sheet flow lst"><h5><span>${logoImpresso()}${esc(t.nome)}</span><span>${fmtDate(t.datas?.[0])}</span></h5><table><thead><tr><th>Grupo</th><th>ID</th><th>Nome</th><th>Sobrenome</th><th class="c">Gên.</th><th>Cidade</th><th class="c">Cat.</th><th class="c">Líder</th>${multiSede(t) ? `<th>1º dia</th>${t.dias == 2 ? "<th>2º dia</th>" : ""}` : ""}</tr></thead><tbody>
+    ${gs.map(g => g.jogadores.map((j, i) => { const p = P(j.key, j.snap); return `<tr class="${i === 0 ? "gs" : ""} ${fc(p)}"><td><b>${i === 0 ? esc(rotulo(g.id)) : ""}</b></td><td>${esc(p.codigo)}</td><td>${esc(p.nome)}</td><td>${esc(p.sobrenome)}</td><td class="c">${esc(p.genero)}</td><td>${esc(p.cidade)}</td><td class="c">${esc(categoriaDe(p, t))}</td><td class="c">${j.lider ? "LÍDER" : ""}</td>${multiSede(t) ? `<td>${esc(sedeDe(t, g, 1))}</td>${t.dias == 2 ? `<td>${esc(sedeDe(t, g, 2))}</td>` : ""}` : ""}</tr>`; }).join("")).join("")}</tbody></table></div>`;
   }
   if (k === "alfabetica") {
     const js = jogadoresDoTorneio(t).sort((a, b) => byName(a.p, b.p));
-    return `<div class="sheet flow lst"><h5><span>${logoImpresso()}${esc(t.nome)}: onde cada jogador começa</span><span>${fmtDate(t.datas?.[0])}</span></h5><table><thead><tr><th>Nome</th><th>Sobrenome</th><th>Cidade</th><th class="c">Cat.</th><th class="c">Campo de partida</th></tr></thead><tbody>
-    ${js.map(j => `<tr class="${fc(j.p)}"><td><b>${esc(j.p.nome)}</b></td><td>${esc(j.p.sobrenome)}</td><td>${esc(j.p.cidade)}</td><td class="c">${esc(categoriaDe(j.p, t))}</td><td class="c"><b>${esc(j.g.id)}</b></td></tr>`).join("")}</tbody></table></div>`;
+    return `<div class="sheet flow lst"><h5><span>${logoImpresso()}${esc(t.nome)}: onde cada jogador começa</span><span>${fmtDate(t.datas?.[0])}</span></h5><table><thead><tr><th>Nome</th><th>Sobrenome</th><th>Cidade</th><th class="c">Cat.</th><th class="c">Campo de partida</th>${multiSede(t) ? `<th>1º dia</th>${t.dias == 2 ? "<th>2º dia</th>" : ""}` : ""}</tr></thead><tbody>
+    ${js.map(j => `<tr class="${fc(j.p)}"><td><b>${esc(j.p.nome)}</b></td><td>${esc(j.p.sobrenome)}</td><td>${esc(j.p.cidade)}</td><td class="c">${esc(categoriaDe(j.p, t))}</td><td class="c"><b>${esc(rotulo(j.g.id))}</b></td>${multiSede(t) ? `<td>${esc(sedeDe(t, j.g, 1))}</td>${t.dias == 2 ? `<td>${esc(sedeDe(t, j.g, 2))}</td>` : ""}` : ""}</tr>`).join("")}</tbody></table></div>`;
   }
   if (k === "premiacao") {
     const { porCat, linhas } = classificar(t, S.players, S.notas);
@@ -2504,11 +2598,16 @@ function renderResultadosParcial() {
   });
 }
 function vLancar(t) {
-  const gs = ordenarGruposLista(t.grupos); const f = S.fRes; const q = norm(f.q); const C = t.campos; const dias = t.dias == 2 ? [1, 2] : [1];
-  const linhas = gs.filter(g => !f.grupo || g.id === f.grupo).map(g => {
+  const gs = ordenarGruposLista(t.grupos); const f = S.fRes; const q = norm(f.q); const C = t.campos; const ms = multiSede(t);
+  if (f.sede === undefined) { try { f.sede = localStorage.getItem(PGM + "sedeLanc") || ""; } catch (e) { f.sede = ""; } }
+  const [fsI, fsD] = ms && f.sede ? f.sede.split("|").map(Number) : [null, null];
+  const dias = fsD ? [fsD] : (t.dias == 2 ? [1, 2] : [1]);
+  const naSede = g => !ms || fsI === null || sedeIdx(t, g, fsD) === fsI;
+  const opSede = ms ? `<select id="r-sede" style="width:auto" aria-label="Sede e dia"><option value="">Todas as sedes e dias</option>${[1, 2].slice(0, t.dias == 2 ? 2 : 1).map(d => [0, 1].map(i => `<option value="${i}|${d}" ${f.sede === `${i}|${d}` ? "selected" : ""}>${esc(nomeSede(t, i))} · ${d}º dia</option>`).join("")).join("")}</select>` : "";
+  const linhas = gs.filter(g => (!f.grupo || g.id === f.grupo) && naSede(g)).map(g => {
     const js = g.jogadores.filter(j => { const p = P(j.key, j.snap); return !q || norm(`${p.codigo} ${p.nome} ${p.sobrenome}`).includes(q); });
     if (!js.length) return "";
-    return `<tr class="gsep"><td colspan="${4 + dias.length * (C.length + 1) + 2}">Grupo ${esc(g.id)}</td></tr>` + js.map(j => {
+    return `<tr class="gsep"><td colspan="${4 + dias.length * (C.length + 1) + 2}">Grupo ${esc(rotulo(g.id))}${ms && g.turma ? ` <span class="muted small">turma ${g.turma} · ${dias.map(d => `${d}º dia em ${esc(sedeDe(t, g, d))}`).join(" · ")}</span>` : ""}</td></tr>` + js.map(j => {
       const p = P(j.key, j.snap); const n = S.notas[j.key] || {}; const tt = totalDe(n, t);
       return `<tr data-row="${esc(j.key)}" class="${p.genero === "F" ? "f" : ""}"><td class="l nm">${esc(nomeExib(p))}</td><td>${esc(categoriaDe(p, t))}</td>
       <td><input type="text" inputmode="numeric" ${t.finalizado ? "disabled" : ""} data-sc="h" value="${esc(n.h ?? "")}" aria-label="Handicap de ${esc(tc(p.nome))}"></td>
@@ -2516,7 +2615,7 @@ function vLancar(t) {
       <td class="tot num">${tt.total ?? ""}</td><td>${(() => { const a = analisarHIO(n.hio, t); const err = a.invalidos.length > 0; return `<input type="text" class="hio${err ? " err" : ""}" ${t.finalizado ? "disabled" : ""} data-sc="hio" value="${esc(n.hio ?? "")}" placeholder="ex.: A-1, B-5" aria-label="Hole in one de ${esc(tc(p.nome))}" aria-invalid="${err}" title="Formato do buraco: campo e número, ex.: A-1. Mais de um: separe por vírgula, ex.: A-1, B-5"><span class="hion num${err ? " err" : ""}">${err ? "use A-1" : a.validos.length > 1 ? "×" + a.validos.length : ""}</span>`; })()}</td></tr>`;
     }).join("");
   }).join("");
-  return `<div class="bar"><div class="grow"><input type="search" id="q-res" placeholder="Buscar jogador" value="${esc(f.q)}" aria-label="Buscar jogador"></div><select id="r-grupo" style="width:auto" aria-label="Grupo"><option value="">Todos os grupos</option>${gs.map(g => `<option ${f.grupo === g.id ? "selected" : ""}>${esc(g.id)}</option>`).join("")}</select></div>
+  return `<div class="bar"><div class="grow"><input type="search" id="q-res" placeholder="Buscar jogador" value="${esc(f.q)}" aria-label="Buscar jogador"></div>${opSede}<select id="r-grupo" style="width:auto" aria-label="Grupo"><option value="">Todos os grupos</option>${gs.filter(naSede).map(g => `<option value="${esc(g.id)}" ${f.grupo === g.id ? "selected" : ""}>${esc(rotulo(g.id))}${ms && g.turma ? ` (turma ${g.turma})` : ""}</option>`).join("")}</select></div>
   <div class="tw scroll"><table class="sc"><thead><tr><th class="l">Jogador</th><th>Cat.</th><th>HCP</th>${dias.map(d => C.map(c => `<th>${c}${d > 1 ? d : ""}</th>`).join("") + `<th>${dias.length > 1 ? d + "º dia" : "Soma"}</th>`).join("")}<th>Total</th><th>Hole in one</th></tr></thead><tbody>${linhas || `<tr><td colspan="20" class="empty">Nenhum jogador encontrado.</td></tr>`}</tbody></table></div>
   <p class="muted small">Os pontos são salvos automaticamente enquanto você digita. Use Tab para ir ao próximo campo.</p>
   <div class="panel" style="margin-top:16px"><b>Lançando pontos em mais de um computador?</b><p class="small muted" style="margin:4px 0 10px">Em cada computador extra, use <b>Exportar pontos</b> e leve o arquivo (pendrive, e-mail, WhatsApp) para o computador principal, que usa <b>Importar pontos</b>. Os lançamentos são juntados por jogador; se o mesmo jogador foi lançado nos dois, fica o lançamento mais recente.</p>
@@ -2547,7 +2646,7 @@ async function exportar(tipo) {
     XLSX.utils.book_append_sheet(wb, ws, "CADASTRO"); nome = "Cadastro de jogadores.xlsx";
   } else if (tipo === "grupos") {
     const rows = [["GRUPO", "CAMPO", "BURACO", "ID", "NOME", "SOBRENOME", "GENERO", "CIDADE", "IDADE", "CATEGORIA", "LIDER"]];
-    ordenarGruposLista(t.grupos).forEach(g => g.jogadores.forEach(j => { const p = P(j.key, j.snap); rows.push([g.id, g.campo, g.buraco, p.codigo, p.nome, p.sobrenome, p.genero, p.cidade, idadeNoTorneio(p, t), categoriaDe(p, t), j.lider ? "SIM" : ""]); }));
+    ordenarGruposLista(t.grupos).forEach(g => g.jogadores.forEach(j => { const p = P(j.key, j.snap); rows.push([rotulo(g.id), g.campo, g.buraco, p.codigo, p.nome, p.sobrenome, p.genero, p.cidade, idadeNoTorneio(p, t), categoriaDe(p, t), j.lider ? "SIM" : ""]); }));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "GRUPOS"); nome = `${t.nome} - grupos.xlsx`;
   } else if (tipo === "res") {
     const C = t.campos; const dias = t.dias == 2 ? [1, 2] : [1];
@@ -2638,6 +2737,7 @@ document.addEventListener("input", e => {
   if (el.id === "q-ins") { S.fIns.q = el.value; clearTimeout(tBusca); tBusca = setTimeout(render, 160); return; }
   if (el.id === "q-res") { S.fRes.q = el.value; clearTimeout(tBusca); tBusca = setTimeout(render, 200); return; }
   if (el.dataset.tf === "nome" && t) { patchTorneio(S.atual, { nome: el.value }, 700); renderTop(); return; }
+  if (el.dataset.sede !== undefined && t) { const s = (t.sedes || [{ nome: "" }, { nome: "" }]).map(x => ({ ...x })); s[+el.dataset.sede] = { nome: el.value }; patchTorneio(S.atual, { sedes: s }, 700); return; }
   if (el.dataset.cat && t) { const cs = JSON.parse(JSON.stringify(t.categorias)); const c = cs[el.dataset.cat][+el.dataset.i]; c[el.dataset.cf] = el.dataset.cf === "min" ? (+el.value || 0) : el.value; patchTorneio(S.atual, { categorias: cs }, 700); return; }
   if (el.dataset.sc && t && t.finalizado) { renderResultadosParcial(); return; }
   if (el.dataset.sc && t) {
@@ -2665,6 +2765,7 @@ document.addEventListener("change", e => {
   if (el.id === "f-fed") { S.fJog.federado = el.value; render(); return; }
   if (el.name === "i-m") { S.fIns.mostrar = el.value; render(); return; }
   if (el.id === "i-cid") { S.fIns.cidade = el.value; render(); return; }
+  if (el.id === "r-sede") { S.fRes.sede = el.value; S.fRes.grupo = ""; try { localStorage.setItem(PGM + "sedeLanc", el.value); } catch (e) { } render(); return; }
   if (el.id === "r-grupo") { S.fRes.grupo = el.value; render(); return; }
   if (el.classList.contains("ins") && t && t.finalizado) { el.checked = !el.checked; toast("O torneio está finalizado. Reabra-o em Resultados para mudar as inscrições."); return; }
   if (el.classList.contains("ins") && t) { const set = new Set(t.inscritos || []); el.checked ? set.add(el.dataset.k) : set.delete(el.dataset.k); patchTorneio(S.atual, { inscritos: [...set] }, 500); render(); reagrupar(); return; }
@@ -2680,6 +2781,12 @@ document.addEventListener("change", e => {
   else if (el.id === "g-cid") { patchTorneio(S.atual, { evitarCidade: el.checked }); reagrupar(true); }
   else if (el.dataset.doc) { S.docs[el.dataset.doc] = el.checked; if (el.checked) S.prevDoc = el.dataset.doc; render(); }
   else if (el.name === "p-dia") { S.printDia = el.value; render(); }
+  else if (el.id === "p-sede") { S.printSede = el.value; render(); }
+  else if (el.id === "t-multi") {
+    const sedes = (t.sedes && t.sedes.length === 2) ? t.sedes : [{ nome: "" }, { nome: "" }];
+    patchTorneio(S.atual, { multiSede: el.checked, sedes }); render();
+    if ((t.grupos || []).length) { if (estaTravado(t)) toast("Os grupos estão travados. Use Sortear de novo, na tela Grupos, para " + (el.checked ? "dividir entre as sedes." : "juntar numa sede só.")); else reagrupar(true); }
+  }
   else if (el.id === "p-mpj") { S.marcadorPorJogador = el.checked; render(); }
 });
 
