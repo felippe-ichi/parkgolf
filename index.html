@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Torneios de Park Golf</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1286,6 +1287,7 @@ const GDRIVE = (() => {
     await pedirToken();
     let email = "";
     try { email = (await json("https://www.googleapis.com/oauth2/v3/userinfo")).email || ""; localStorage.setItem("pg-gemail" + SUF, email); } catch (e) { }
+    if (!ACESSO.permitido(email)) { sair(); ACESSO.bloquear(email); throw erro("AbortError", "Conta sem acesso"); }
     const nome = cfg().nomePasta || (AMB ? `Park Golf (${AMB})` : "Park Golf");
     const q = encodeURIComponent(`mimeType='${PASTA_MIME}' and trashed=false and appProperties has { key='pgapp' and value='${AMB ? "pasta-" + AMB : "pasta"}' }`);
     const r = await json(`${API}/files?q=${q}&fields=files(${CAMPOS})&spaces=drive&orderBy=createdTime`);
@@ -1297,8 +1299,56 @@ const GDRIVE = (() => {
     try { if (tok && window.google && google.accounts) google.accounts.oauth2.revoke(tok.t, () => { }); } catch (e) { }
     tok = null; try { localStorage.removeItem("pg-gtoken" + SUF); } catch (e) { }
   }
-  return { pasta, escolherPasta, sair, pedirToken };
+  /* Entra com a conta Google só para saber quem é (controle de acesso) */
+  async function entrar() {
+    await pedirToken();
+    const email = ((await json("https://www.googleapis.com/oauth2/v3/userinfo")).email || "").toLowerCase();
+    try { localStorage.setItem("pg-gemail" + SUF, email); } catch (e) { }
+    return email;
+  }
+  return { pasta, escolherPasta, sair, pedirToken, entrar };
 })();
+
+/* ============ Controle de acesso (versão hospedada) ============
+   Com "acessoPermitido" preenchido em config.js, o app só abre para essas contas Google.
+   Cada item é um e-mail ("nome@exemplo.com") ou um domínio inteiro ("@exemplo.com.br").
+   A conta fica lembrada no aparelho, para abrir sem internet; a lista é conferida a cada abertura. */
+const ACESSO = (() => {
+  const lista = () => ((window.PG_CONFIG || {}).acessoPermitido || []).map(s => String(s).trim().toLowerCase()).filter(Boolean);
+  const CH = "pg-acesso" + SUF;
+  const permitido = email => { const l = lista(); if (!l.length) return true; email = String(email || "").trim().toLowerCase(); return !!email && l.some(x => x.startsWith("@") ? email.endsWith(x) : email === x); };
+  const lembrada = () => { try { return localStorage.getItem(CH) || ""; } catch (e) { return ""; } };
+  const liberado = () => !lista().length || permitido(lembrada());
+  let tela = null;
+  function mostrar(msg) {
+    if (!tela) {
+      tela = document.createElement("div"); tela.id = "acesso"; tela.setAttribute("role", "dialog"); tela.setAttribute("aria-modal", "true"); tela.setAttribute("aria-labelledby", "acesso-t");
+      tela.style.cssText = "position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:var(--bg,#F2F4F1);color:var(--ink,#17221B);font-family:inherit";
+      document.body.appendChild(tela);
+    }
+    const mk = (window.PG_CONFIG || {}).marca || {}; const contato = (window.PG_CONFIG || {}).contato;
+    tela.innerHTML = `<div style="max-width:400px;width:100%;background:var(--surface,#fff);border:1px solid var(--line,#DDE3DC);border-radius:14px;padding:28px 24px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.08)">${mk.logo ? `<img src="${esc(mk.logo)}" alt="" style="width:64px;height:64px;object-fit:contain;border-radius:12px;margin-bottom:12px">` : ""}<h1 id="acesso-t" style="font-size:20px;margin:0 0 6px">${esc(mk.nome || "Torneios de Park Golf")}</h1><p style="margin:0 0 20px;color:var(--muted,#5C6A61);font-size:14.5px">Entre com a conta Google autorizada para usar o sistema.</p>${msg ? `<p role="alert" style="margin:0 0 16px;padding:10px 12px;border-radius:8px;background:#FDECEA;color:#8A1C12;font-size:14px;text-align:left">${esc(msg)}</p>` : ""}<button type="button" id="acesso-entrar" class="btn pri" style="width:100%;justify-content:center">Entrar com Google</button>${contato ? `<p style="margin:16px 0 0;font-size:13px;color:var(--muted,#5C6A61)">Precisa de acesso? Fale com ${esc(contato)}.</p>` : ""}<p style="margin:14px 0 0;font-size:12.5px"><a href="privacidade.html" style="color:var(--muted,#5C6A61)">Privacidade</a> · <a href="termos.html" style="color:var(--muted,#5C6A61)">Termos de uso</a></p></div>`;
+    tela.querySelector("#acesso-entrar").onclick = entrar;
+  }
+  async function entrar() {
+    const b = tela && tela.querySelector("#acesso-entrar"); if (b) { b.disabled = true; b.textContent = "Entrando…"; }
+    if (!navigator.onLine) { mostrar("Sem internet. Para entrar pela primeira vez neste aparelho, é preciso estar conectado."); return; }
+    let email = "";
+    try { email = await GDRIVE.entrar(); }
+    catch (e) { mostrar(e && e.name === "ConfigError" ? "O sistema ainda não foi configurado (googleClientId vazio)." : "Não foi possível entrar. Tente de novo."); return; }
+    if (!permitido(email)) { GDRIVE.sair(); bloquear(email); return; }
+    try { localStorage.setItem(CH, email); } catch (e) { }
+    if (tela) { tela.remove(); tela = null; }
+  }
+  function bloquear(email) {
+    try { localStorage.removeItem(CH); } catch (e) { }
+    mostrar(`A conta ${email || "usada"} não tem acesso a este sistema. Entre com outra conta Google.`);
+  }
+  function esquecer() { try { localStorage.removeItem(CH); } catch (e) { } }
+  return { permitido, liberado, mostrar, bloquear, esquecer, lista };
+})();
+function conferirAcesso() { if (!ACESSO.liberado()) ACESSO.mostrar(); }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", conferirAcesso); else conferirAcesso();
 
 /* ============ Aplicativo instalável ============ */
 let pedidoInstalar = null;
@@ -1647,7 +1697,7 @@ async function vincularGoogle() {
 }
 async function desvincular() {
   if (!(await confirmar(GD ? `Sair da conta Google${Vinc.handle && Vinc.handle.email ? " " + Vinc.handle.email : ""}? Os arquivos continuam no Drive e os dados continuam neste aparelho, mas deixam de sincronizar.` : `Parar de sincronizar com a pasta “${Vinc.nome}”? Os arquivos continuam no Drive e os dados continuam neste computador.`, { titulo: GD ? "Sair da conta Google" : "Desconectar pasta", ok: GD ? "Sair" : "Desconectar" }))) return;
-  clearTimeout(Vinc.timer); await idbSet("pasta", null); await idbSet("gdrive", null); if (GD) GDRIVE.sair();
+  clearTimeout(Vinc.timer); await idbSet("pasta", null); await idbSet("gdrive", null); if (GD) { GDRIVE.sair(); if (typeof ACESSO !== "undefined" && ACESSO.lista().length) { ACESSO.esquecer(); conferirAcesso(); } }
   Object.assign(Vinc, { handle: null, nome: "", estado: "nenhum" }); renderTop(); toast(GD ? "Você saiu da conta Google." : "Pasta desconectada.");
 }
 
@@ -1916,8 +1966,9 @@ function dicaIdade(t) { return t && t.regraIdade === "data" ? "Idade completa na
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
 
 /* ============ Versão ============ */
-const APP_VERSAO = "1.4.0";
+const APP_VERSAO = "1.4.1";
 const NOVIDADES = [
+  ["1.4.1", "03/12/2026", ["Controle de acesso: o app só abre para as contas Google autorizadas em config.js.", "O site não aparece em buscadores."]],
   ["1.4.0", "03/12/2026", ["Lançamento de pontos mais leve: os dados vão para o Drive a cada alteração e as planilhas Excel são atualizadas a cada 2 minutos, ao finalizar ou ao sair do app (bem menos internet no celular).", "Biblioteca de planilhas atualizada para a versão 0.20.3, com correções de segurança.", "Cabeçalhos de segurança para Cloudflare e Netlify."]],
   ["1.3.2", "03/12/2026", ["Torneio finalizado não fica mais aberto como torneio atual: o app abre no Início ou no torneio em andamento.", "Ao consultar um torneio finalizado, o menu mostra que é só consulta, sem os números das etapas, e tem o botão Fechar.", "Lista de torneios separada entre em andamento e finalizados."]],
   ["1.3.1", "03/12/2026", ["Compatível com hospedagem no Cloudflare Pages, inclusive para abrir sem internet."]],

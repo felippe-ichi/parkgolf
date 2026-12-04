@@ -1,6 +1,7 @@
 # Cabeçalhos de segurança (lidos pelo Cloudflare e pelo Netlify; o GitHub Pages ignora este arquivo)
 /*
   X-Frame-Options: DENY
+  X-Robots-Tag: noindex, nofollow
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

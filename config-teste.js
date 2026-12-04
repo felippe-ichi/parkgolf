@@ -11,5 +11,6 @@ window.PG_CONFIG = {
   ambiente: "teste",
   contato: "",           /* ex.: "suporte@parkgolf.com.br" */
   responsavel: "",       /* ex.: "Felippe Ichi" (nome de quem oferece o serviço) */
+  acessoPermitido: ["felippe_ichi@yahoo.com.br"],  /* e-mails ou "@dominio"; [] = qualquer conta */
   marca: { nome: "Ambiente de teste" }
 };
