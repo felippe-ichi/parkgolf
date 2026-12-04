@@ -1522,9 +1522,30 @@ async function copiaDiaria(d) {
     Vinc.copiaDia = hoje;
   } catch (e) { console.error(e); }
 }
-async function gravarVinculado() {
+/* Os dados (arquivo pequeno) vão para o Drive a cada alteração. As planilhas Excel, que são maiores,
+   são refeitas no máximo a cada 2 minutos, e na hora ao finalizar o torneio ou ao sair do app. */
+const INTERVALO_PLANILHAS = 120000;
+function agendarPlanilhas() {
+  if (Vinc.timerXlsx) return;
+  const falta = Math.max(5000, INTERVALO_PLANILHAS - (Date.now() - (Vinc.xlsxEm || 0)));
+  Vinc.timerXlsx = setTimeout(() => { Vinc.timerXlsx = null; if (Vinc.xlsxPend) gravarVinculado(true); }, falta);
+}
+async function gravarPlanilhas(d) {
+  await escreverArquivo(Vinc.handle, NOME_XLSX, await gerarConsolidado(d));
+  /* Uma planilha por torneio, com o nome do torneio; na primeira gravação, todos; depois, os que mudaram */
+  const ids = Object.keys(S.torneios).filter(id => (S.torneios[id].grupos || []).length && (!Vinc.jaGravouTodos || id === S.atual || (Vinc.xlsxIds && Vinc.xlsxIds.has(id))));
+  for (const id of ids) {
+    const nome = nomeArquivoTorneio(S.torneios[id]); const chave = PGM + "arq:" + id; const antigo = localStorage.getItem(chave);
+    await escreverArquivo(Vinc.handle, nome, await gerarConsolidado(d, id));
+    if (antigo && antigo !== nome) { try { await Vinc.handle.removeEntry(antigo); } catch (e) { } }
+    localStorage.setItem(chave, nome);
+  }
+  Vinc.jaGravouTodos = true; Vinc.xlsxAviso = false; Vinc.xlsxPend = false; Vinc.xlsxEm = Date.now(); Vinc.xlsxIds = new Set();
+  clearTimeout(Vinc.timerXlsx); Vinc.timerXlsx = null;
+}
+async function gravarVinculado(planilhasAgora) {
   if (Vinc.estado !== "conectado") return;
-  if (Vinc.gravando) { Vinc.denovo = true; return; }
+  if (Vinc.gravando) { Vinc.denovo = true; if (planilhasAgora === true) Vinc.denovoForca = true; return; }
   Vinc.gravando = true; renderTop();
   try {
     /* Google Drive pela internet: se outro aparelho gravou depois da nossa última leitura, sincroniza antes */
@@ -1535,16 +1556,9 @@ async function gravarVinculado() {
     localStorage.setItem(PGM + "salvo", String(Date.parse(d.salvoEm))); Vinc.ultimo = Date.now();
     Vinc.base = d.docs; idbSet("base", d.docs);
     try {
-      await escreverArquivo(Vinc.handle, NOME_XLSX, await gerarConsolidado(d));
-      /* Uma planilha por torneio, com o nome do torneio; na primeira gravação, todos; depois, o atual */
-      const ids = Object.keys(S.torneios).filter(id => (S.torneios[id].grupos || []).length && (!Vinc.jaGravouTodos || id === S.atual));
-      for (const id of ids) {
-        const nome = nomeArquivoTorneio(S.torneios[id]); const chave = PGM + "arq:" + id; const antigo = localStorage.getItem(chave);
-        await escreverArquivo(Vinc.handle, nome, await gerarConsolidado(d, id));
-        if (antigo && antigo !== nome) { try { await Vinc.handle.removeEntry(antigo); } catch (e) { } }
-        localStorage.setItem(chave, nome);
-      }
-      Vinc.jaGravouTodos = true; Vinc.xlsxAviso = false;
+      Vinc.xlsxPend = true; if (S.atual) (Vinc.xlsxIds = Vinc.xlsxIds || new Set()).add(S.atual);
+      if (planilhasAgora === true || !Vinc.jaGravouTodos || Date.now() - (Vinc.xlsxEm || 0) >= INTERVALO_PLANILHAS) await gravarPlanilhas(d);
+      else agendarPlanilhas();
       await copiaDiaria(d);
     }
     catch (e) { console.error(e); if (!Vinc.xlsxAviso) { Vinc.xlsxAviso = true; toast("A planilha consolidada não pôde ser atualizada. Se ela estiver aberta no Excel, feche para o app atualizar."); } }
@@ -1555,7 +1569,7 @@ async function gravarVinculado() {
     else { Vinc.estado = "erro"; toast("Não foi possível gravar na pasta do Drive. Verifique se ela não foi movida ou apagada."); }
   }
   Vinc.gravando = false; renderTop();
-  if (Vinc.denovo) { Vinc.denovo = false; aoAlterarLocal(); }
+  if (Vinc.denovo) { Vinc.denovo = false; if (Vinc.denovoForca) { Vinc.denovoForca = false; gravarVinculado(true); } else aoAlterarLocal(); }
 }
 function abrirVincular() {
   const d = $("#dlg");
@@ -1682,6 +1696,12 @@ setInterval(async () => {
   if (document.visibilityState !== "visible" || Vinc.estado !== "conectado" || !Vinc.handle || !Vinc.handle.verificarRemoto || Vinc.gravando || !navigator.onLine) return;
   try { if (await Vinc.handle.verificarRemoto(NOME_DADOS)) await sincronizarAoConectar(true); } catch (e) { }
 }, 30000);
+/* Ao sair do app (fechar, trocar de aba, bloquear o celular), grava o que estiver pendente, inclusive as planilhas */
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "hidden" || Vinc.estado !== "conectado") return;
+  if (Vinc.timer && alteradoSemSalvar()) { clearTimeout(Vinc.timer); Vinc.timer = null; gravarVinculado(true); }
+  else if (Vinc.xlsxPend && !Vinc.gravando) gravarVinculado(true);
+});
 window.addEventListener("online", () => { if (Vinc.estado === "conectado") { Vinc.offline = false; gravarVinculado(); } renderTop(); });
 window.addEventListener("offline", () => renderTop());
 document.addEventListener("visibilitychange", async () => {
@@ -1896,8 +1916,9 @@ function dicaIdade(t) { return t && t.regraIdade === "data" ? "Idade completa na
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
 
 /* ============ Versão ============ */
-const APP_VERSAO = "1.3.2";
+const APP_VERSAO = "1.4.0";
 const NOVIDADES = [
+  ["1.4.0", "03/12/2026", ["Lançamento de pontos mais leve: os dados vão para o Drive a cada alteração e as planilhas Excel são atualizadas a cada 2 minutos, ao finalizar ou ao sair do app (bem menos internet no celular).", "Biblioteca de planilhas atualizada para a versão 0.20.3, com correções de segurança.", "Cabeçalhos de segurança para Cloudflare e Netlify."]],
   ["1.3.2", "03/12/2026", ["Torneio finalizado não fica mais aberto como torneio atual: o app abre no Início ou no torneio em andamento.", "Ao consultar um torneio finalizado, o menu mostra que é só consulta, sem os números das etapas, e tem o botão Fechar.", "Lista de torneios separada entre em andamento e finalizados."]],
   ["1.3.1", "03/12/2026", ["Compatível com hospedagem no Cloudflare Pages, inclusive para abrir sem internet."]],
   ["1.3.0", "03/12/2026", ["Importar torneio finalizado: um torneio feito em outra conta (como um torneio de duas sedes na conta do evento) entra no histórico da agremiação, ligando os jogadores ao cadastro.", "Botão Baixar arquivo do torneio nos torneios finalizados.", "O app abre a cópia guardada no aparelho mesmo quando o site está fora do ar."]],
@@ -2634,7 +2655,7 @@ async function finalizarTorneio() {
 async function publicarFinal(aoFinalizar) {
   const t = T(); if (!t) return;
   if (Store.mode === "local" && Vinc.estado === "conectado") {
-    clearTimeout(Vinc.timer); await gravarVinculado();
+    clearTimeout(Vinc.timer); await gravarVinculado(true);
     try { await escreverArquivo(Vinc.handle, nomeArquivoTorneio(t).replace(/ - Resultados( finais)?\.xlsx$/, " - Premiação.html"), docCompleto(gerarDoc("premiacao", t), `${t.nome} - Premiação`)); } catch (e) { console.error(e); }
     if (Vinc.estado === "conectado") { toast(`Resultados finais gravados na pasta “${Vinc.nome}” do Google Drive.`); return; }
   }
