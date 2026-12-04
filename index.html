@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Torneios de Park Golf</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <meta name="theme-color" content="#0F2B1F">
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-192.png">
@@ -1966,8 +1966,9 @@ function dicaIdade(t) { return t && t.regraIdade === "data" ? "Idade completa na
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
 
 /* ============ Versão ============ */
-const APP_VERSAO = "1.4.1";
+const APP_VERSAO = "1.4.2";
 const NOVIDADES = [
+  ["1.4.2", "03/12/2026", ["Compatível com Cloudflare Access: quando o login expira, o app leva à tela de login em vez de abrir a cópia guardada."]],
   ["1.4.1", "03/12/2026", ["Controle de acesso: o app só abre para as contas Google autorizadas em config.js.", "O site não aparece em buscadores."]],
   ["1.4.0", "03/12/2026", ["Lançamento de pontos mais leve: os dados vão para o Drive a cada alteração e as planilhas Excel são atualizadas a cada 2 minutos, ao finalizar ou ao sair do app (bem menos internet no celular).", "Biblioteca de planilhas atualizada para a versão 0.20.3, com correções de segurança.", "Cabeçalhos de segurança para Cloudflare e Netlify."]],
   ["1.3.2", "03/12/2026", ["Torneio finalizado não fica mais aberto como torneio atual: o app abre no Início ou no torneio em andamento.", "Ao consultar um torneio finalizado, o menu mostra que é só consulta, sem os números das etapas, e tem o botão Fechar.", "Lista de torneios separada entre em andamento e finalizados."]],
