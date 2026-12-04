@@ -1,7 +1,7 @@
 /* Guarda o app no aparelho para abrir sem internet. Com internet, sempre busca a versão mais nova. */
 /* O nome do cache inclui a pasta do app, para que a cópia de teste e a de produção no mesmo endereço não apaguem o cache uma da outra */
 const BASE = "parkgolf:" + new URL(self.registration.scope).pathname + ":";
-const CACHE = BASE + "202612032241";
+const CACHE = BASE + "202612040948";
 const ARQUIVOS = ["./", "./index.html", "./config.js", "./xlsx.full.min.js", "./manifest.webmanifest", "./icone-192.png", "./icone-512.png", "./sobre.html", "./privacidade.html", "./termos.html", "./paginas.css", "./paginas.js"];
 /* Hospedagens como o Cloudflare Pages redirecionam "index.html" para "/" e "sobre.html" para "/sobre".
    Resposta redirecionada não pode ser usada para abrir página a partir do cache, então guarda uma cópia limpa. */
