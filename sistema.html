@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sobre o sistema · Torneios de Park Golf</title>
+<link rel="icon" href="icone-192.png"><link rel="stylesheet" href="paginas.css">
+<script src="config.js"></script></head>
+<body>
+<header class="topo"><div class="in"><a class="marca" href="sobre.html"><img src="icone-192.png" alt="">Torneios de Park Golf</a><nav><a href="./">Abrir o app</a><a href="manual.html">Manual de uso</a><a href="sistema.html" aria-current="page">Sobre o sistema</a><a href="privacidade.html">Privacidade</a></nav></div></header>
+<main class="ajuda">
+<h1>Sobre o sistema</h1>
+<p class="sub">Como o Park Golf funciona: módulos, regras de cálculo e onde ficam os dados.</p>
+<nav class="toc" aria-label="Nesta página"><b>Nesta página</b><ol><li><a href="#o-que-e-e-para-quem">O que é e para quem</a></li><li><a href="#o-fluxo-de-um-torneio">O fluxo de um torneio</a></li><li><a href="#modulos-em-detalhe">Módulos em detalhe</a></li><li><a href="#regras-de-calculo">Regras de cálculo</a></li><li><a href="#torneio-em-duas-sedes">Torneio em duas sedes</a></li><li><a href="#dados-sincronizacao-e-seguranca">Dados, sincronização e segurança</a></li><li><a href="#limites-conhecidos">Limites conhecidos</a></li></ol></nav>
+<div class="conteudo">
+<p>O Park Golf é um aplicativo web que organiza torneios de park golf do cadastro dos jogadores até o histórico de resultados, guardando tudo no Google Drive da própria associação.</p>
+<h2 id="o-que-e-e-para-quem">O que é e para quem</h2>
+<p>O sistema substitui a planilha Excel com macros usada até 2026. Ele é feito para quem organiza torneios numa associação ou agremiação: secretaria, diretoria técnica e quem lança os resultados no dia do jogo.</p>
+<ul>
+<li><strong>Onde roda:</strong> no navegador do computador, tablet ou celular. Pode ser instalado como aplicativo, com ícone na tela.</li>
+<li><strong>Com ou sem internet:</strong> depois de aberto uma vez, funciona sem conexão e sincroniza quando a internet volta.</li>
+<li><strong>Onde ficam os dados:</strong> numa pasta "Park Golf" no Google Drive da associação, com cópia no aparelho.</li>
+<li><strong>Quem acessa:</strong> só as contas Google autorizadas na configuração do site, e opcionalmente só quem passa pelo Cloudflare Access.</li>
+<li><strong>Tamanho testado:</strong> 365 jogadores cadastrados e 182 inscritos num torneio, com 4 campos de 9 buracos.</li>
+</ul>
+<h2 id="o-fluxo-de-um-torneio">O fluxo de um torneio</h2>
+<ol class="etapas">
+<li><b>Jogadores</b><span>Cadastro único, importado de planilha</span></li>
+<li><b>Torneio</b><span>Datas, campos, categorias e regras</span></li>
+<li><b>Inscrições</b><span>Quem joga este torneio</span></li>
+<li><b>Grupos</b><span>Sorteio automático ou montagem manual</span></li>
+<li><b>Impressos</b><span>Cartões, marcadores, súmulas e crachás</span></li>
+<li><b>Resultados</b><span>Pontos e classificação</span></li>
+<li><b>Finalizar</b><span>Planilha final e premiação no Drive</span></li>
+</ol>
+<p>As etapas 1 e 2 se fazem uma vez e são reaproveitadas: o cadastro serve a todos os torneios, e o próximo torneio pode copiar as configurações do anterior. Ao finalizar, o torneio vai para o histórico, na tela Início. Cada etapa é gravada no Google Drive da associação e sincronizada entre os aparelhos.</p>
+<h2 id="modulos-em-detalhe">Módulos em detalhe</h2>
+<p>O menu lateral segue a ordem de trabalho de um torneio; cada etapa ganha um sinal de concluída quando está pronta.</p>
+<h3>Início</h3>
+<p>Painel geral da associação. Mostra os números principais (jogadores, torneios, holes in one), os torneios em andamento com o progresso de cada etapa e o botão do próximo passo, a participação por torneio, o ranking de vitórias por categoria e a lista de torneios realizados. Logo após finalizar um torneio, mostra o cartão "Torneio finalizado" com os campeões e o botão para criar o próximo torneio com as mesmas configurações.</p>
+<h3>Jogadores</h3>
+<p>Cadastro único, usado em todos os torneios.</p>
+<ul>
+<li><strong>Campos:</strong> ID (código do jogador), nome, sobrenome, gênero, data de nascimento, cidade ou agremiação, líder e federado.</li>
+<li><strong>Importação:</strong> planilha Excel (.xlsx, .xlsm, .xls) ou CSV. O app reconhece as colunas pelo nome, mostra a correspondência antes de importar e atualiza quem já existe pelo ID, sem duplicar.</li>
+<li><strong>Revisão:</strong> avisa cadastros com ID repetido, sem data de nascimento ou sem gênero, que ficariam sem categoria.</li>
+<li><strong>Ações em lote:</strong> marcar ou tirar líder e federado de vários jogadores de uma vez.</li>
+<li><strong>Exportação:</strong> baixa o cadastro em Excel.</li>
+</ul>
+<h3>Torneio</h3>
+<p>Configurações de cada torneio.</p>
+<ul>
+<li>Nome, 1 ou 2 dias e as datas.</li>
+<li>Jogadores por grupo (3 ou 4), campos usados (A, B, C…) e buracos por campo (de 1 a 18).</li>
+<li>Categorias por gênero e idade mínima (padrão: M1, M2 a partir de 70, M3 a partir de 80; o mesmo para F).</li>
+<li>Regra de idade: idade que completa no ano ou idade na data do torneio.</li>
+<li>Em torneios de 2 dias: resultado pela soma dos dias ou pelo melhor dia.</li>
+<li>Classificação por agremiação: soma dos N melhores totais ou média.</li>
+<li>Duas sedes: liga o modo de torneio em duas cidades.</li>
+</ul>
+<h3>Inscrições</h3>
+<p>Lista do cadastro com caixa "Joga" para marcar quem participa, com busca e filtros. Aceita importar uma lista de inscritos. Mudanças nas inscrições refazem ou ajustam os grupos automaticamente.</p>
+<h3>Grupos</h3>
+<p>Sorteio automático ou montagem manual. Mostra o mapa de saída por campo e buraco, a lista de grupos e permite mover jogadores, trocar o líder e travar os grupos. Baixa os grupos em Excel.</p>
+<h3>Impressos</h3>
+<p>Quatro documentos no padrão da planilha antiga, com prévia na tela e download: cartões do jogador (placas), marcadores de pontuação, súmulas de grupo e crachás. Trazem o nome e o logo da associação.</p>
+<h3>Resultados</h3>
+<ul>
+<li><strong>Lançar pontos:</strong> um campo de pontos por campo jogado em cada dia, handicap e hole in one. Somas e total são calculados na hora.</li>
+<li><strong>Classificação:</strong> por categoria, com destaque para os premiados.</li>
+<li><strong>Agremiações:</strong> ranking por cidade ou clube.</li>
+<li><strong>Holes in one:</strong> tabela com jogador e buraco.</li>
+<li><strong>Finalizar:</strong> trava o torneio, grava a planilha de resultados finais e a premiação no Drive e leva ao Início. Um torneio finalizado pode ser reaberto para correções.</li>
+<li><strong>Arquivo do torneio:</strong> baixa o torneio finalizado para importar no histórico de outra conta.</li>
+</ul>
+<h2 id="regras-de-calculo">Regras de cálculo</h2>
+<p>Todas as regras abaixo são aplicadas automaticamente; as configuráveis ficam na tela Torneio.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Regra</th>
+<th>Como funciona</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Número de grupos</td>
+<td>Inscritos divididos pelo tamanho escolhido, sempre com no mínimo 3 jogadores por grupo. Os grupos ficam com tamanhos iguais ou com 1 jogador de diferença.</td>
+</tr>
+<tr>
+<td>Sorteio</td>
+<td>Um líder em cada grupo (se houver líderes suficientes) e os demais ao acaso. Opção de evitar jogadores da mesma cidade no mesmo grupo.</td>
+</tr>
+<tr>
+<td>Buraco de saída</td>
+<td>Um grupo por buraco, começando sempre no A1 e alternando campos e buracos: A1, B2, C1, D2, A3, B4… Se houver mais grupos que buracos, os que sobram entram como 2º grupo nos buracos, na mesma ordem.</td>
+</tr>
+<tr>
+<td>Novo sorteio automático</td>
+<td>Enquanto os grupos não estão travados, cada inscrição ou retirada refaz o sorteio. Travados (ou depois de lançado algum ponto), o app só encaixa ou retira jogadores, sem refazer.</td>
+</tr>
+<tr>
+<td>Montagem manual</td>
+<td>O organizador escolhe o grupo de cada jogador. Ao salvar, os grupos ficam travados; quem ficar sem grupo sai das inscrições.</td>
+</tr>
+<tr>
+<td>Idade</td>
+<td>"Idade que completa no ano": ano do torneio menos ano de nascimento (padrão). "Idade na data do torneio": conta se já fez aniversário até o 1º dia.</td>
+</tr>
+<tr>
+<td>Categoria</td>
+<td>A maior categoria do gênero cuja idade mínima o jogador atinge. Sem data de nascimento ou gênero, fica "Sem categoria".</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>Soma dos pontos dos campos jogados, mais o handicap. Em 2 dias: soma dos dias ou melhor dia, conforme configurado.</td>
+</tr>
+<tr>
+<td>Classificação individual</td>
+<td>Por categoria; menor total vence. Totais iguais dividem a mesma posição.</td>
+</tr>
+<tr>
+<td>Agremiações, soma dos melhores</td>
+<td>Soma dos N melhores totais de cada agremiação (padrão: 4). Só entra quem tem ao menos N totais. Desempate pelo próximo melhor total e depois pela média.</td>
+</tr>
+<tr>
+<td>Agremiações, média</td>
+<td>Média dos totais da agremiação; menor média vence.</td>
+</tr>
+<tr>
+<td>Hole in one</td>
+<td>Formato campo-buraco, como A-1. Aceita vários por jogador ("A-1, B-5"). Código inválido ou buraco inexistente aparece em vermelho e não conta.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="torneio-em-duas-sedes">Torneio em duas sedes</h2>
+<p>Para torneios de 2 dias em duas cidades, os grupos são divididos em duas turmas que trocam de cidade no 2º dia, saindo do mesmo buraco.</p>
+<ul>
+<li><strong>Turma 1:</strong> 1º dia na sede 1, 2º dia na sede 2. <strong>Turma 2:</strong> o inverso.</li>
+<li>As duas sedes usam a mesma estrutura de campos e buracos.</li>
+<li>Impressos e códigos de grupo mostram a turma e a sede de cada dia.</li>
+<li>As duas sedes lançam resultados ao mesmo tempo, na mesma conta Google. A sincronização junta os pontos a cada 30 segundos, sem um sobrescrever o outro.</li>
+<li>Quando cada agremiação tem a própria conta, o torneio é feito numa conta do evento. Depois de finalizado, o organizador baixa o <strong>arquivo do torneio</strong> e cada agremiação o importa em Início › Importar torneio finalizado. Os jogadores são reconhecidos pelo ID e nome; os de outras agremiações entram só com o nome, sem ir para o cadastro.</li>
+</ul>
+<h2 id="dados-sincronizacao-e-seguranca">Dados, sincronização e segurança</h2>
+<p>O sistema não tem servidor nem banco de dados próprio: os dados ficam no aparelho e no Google Drive da associação.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo no Drive (pasta Park Golf)</th>
+<th>Conteúdo</th>
+<th>Quando é atualizado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dados (JSON)</td>
+<td>Cadastro, torneios, grupos e pontos</td>
+<td>A cada alteração, 2 segundos depois</td>
+</tr>
+<tr>
+<td>Planilha consolidada</td>
+<td>Todos os torneios, em Excel</td>
+<td>A cada 2 minutos, ao finalizar ou ao sair do app</td>
+</tr>
+<tr>
+<td>Planilha por torneio</td>
+<td>Um Excel com o nome do torneio</td>
+<td>Junto com a consolidada</td>
+</tr>
+<tr>
+<td>Resultados finais</td>
+<td>Classificação, premiação, agremiações, holes in one e grupos</td>
+<td>Ao finalizar</td>
+</tr>
+<tr>
+<td>Cópias de segurança</td>
+<td>Uma cópia dos dados por dia</td>
+<td>Diariamente; ficam as 30 mais recentes</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Sincronização:</strong> a cada 30 segundos e ao voltar ao app. Mudanças feitas ao mesmo tempo em dois aparelhos são juntadas; nos pontos, vale o lançamento mais recente de cada jogador.</li>
+<li><strong>Sem internet:</strong> tudo continua funcionando no aparelho e é enviado ao Drive quando a conexão volta.</li>
+<li><strong>Acesso ao Google:</strong> o app só enxerga os arquivos que ele mesmo criou no Drive. A autorização vence a cada hora e é renovada sozinha.</li>
+<li><strong>Controle de acesso:</strong> só as contas Google autorizadas entram. Com o Cloudflare Access ligado, quem não está autorizado não abre nem o site.</li>
+<li><strong>Proteções do site:</strong> cabeçalhos de segurança (o app não pode ser embutido em outros sites nem enviar dados para fora do Google), bloqueio de buscadores e testes contra inserção de código malicioso pelos cadastros.</li>
+<li><strong>LGPD:</strong> a associação é a controladora dos dados. O app registra apenas dados de cadastro e resultados esportivos.</li>
+</ul>
+<h2 id="limites-conhecidos">Limites conhecidos</h2>
+<ul>
+<li><strong>Primeiro acesso precisa de internet</strong> em cada aparelho, para baixar o app e entrar com a conta Google.</li>
+<li><strong>Uma conta Google por associação:</strong> a pasta do Drive não pode ser compartilhada entre contas, porque o app só enxerga os arquivos que criou naquela conta.</li>
+<li><strong>Lançamento por campo:</strong> os pontos são lançados pelo total de cada campo, não buraco a buraco.</li>
+<li><strong>Sem inscrição ou pagamento online</strong> e sem integração com sistemas de federações.</li>
+<li><strong>Impressão em A4</strong> pelo navegador, a partir dos arquivos baixados.</li>
+</ul>
+</div>
+<p class="topo-link"><a href="#">Voltar ao topo</a> · <a href="./">Abrir o app</a></p>
+</main>
+<footer><div class="in"><span>Torneios de Park Golf · Feito por Felippe Ichi</span><span><a href="manual.html">Manual de uso</a> · <a href="sistema.html">Sobre o sistema</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de uso</a></span></div></footer>
+</body></html>

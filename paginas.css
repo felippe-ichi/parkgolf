@@ -38,3 +38,27 @@ footer .in{max-width:960px;margin:0 auto;padding:20px;display:flex;flex-wrap:wra
 footer a{color:var(--muted)}
 .vazio{background:#FFF6D6;color:#5C4500;border-radius:4px;padding:0 4px}
 @media (max-width:760px){.hero{grid-template-columns:1fr}.hero h1{font-size:30px}.grid{grid-template-columns:1fr}.topo nav{display:none}}
+/* Manual e Sobre o sistema */
+main.ajuda{max-width:860px}
+.toc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:0 0 28px;font-size:15px}
+.toc b{display:block;margin-bottom:4px}
+.toc ol{margin:0;padding-left:22px;columns:2;column-gap:28px}
+.toc li{break-inside:avoid;padding:2px 0}
+.conteudo h2{scroll-margin-top:16px;padding-top:8px;border-top:1px solid var(--line);margin-top:36px}
+.conteudo h3{font-size:16.5px;margin:22px 0 6px}
+.conteudo ol,.conteudo ul{padding-left:24px}
+.conteudo li{margin:4px 0}
+.conteudo code{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:.92em}
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.tw table{border-collapse:collapse;width:100%;font-size:15px}
+.tw th{text-align:left;background:var(--bg);font-size:13.5px;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--line)}
+.tw td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tw tr:last-child td{border-bottom:0}
+.etapas{list-style:none;counter-reset:e;padding:0!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:14px 0}
+.etapas li{counter-increment:e;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0!important}
+.etapas li b{display:block}
+.etapas li b::before{content:counter(e) ". ";color:var(--pri)}
+.etapas li span{color:var(--muted);font-size:14px}
+.topo nav a[aria-current]{color:#fff;font-weight:600}
+.topo-link{margin-top:36px;font-size:14.5px}
+@media (max-width:760px){.toc ol{columns:1}}

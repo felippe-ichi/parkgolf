@@ -322,6 +322,8 @@ button.fed:hover{background:var(--surface-3)}
 .sheet .plogo{height:11mm;width:auto;vertical-align:middle;margin-right:3mm}
 .versao{text-align:center;margin-top:8px;font-size:12px}
 .versao .linkish{color:var(--side-muted);font-weight:500}
+.versao a.linkish{text-decoration:none}
+.versao .autor{margin-top:2px;color:var(--side-muted);opacity:.8;font-size:11.5px}
 .versao .amb{background:var(--flag);color:var(--flag-ink);border-radius:4px;padding:0 5px;font-weight:700}
 .nov ul{margin:4px 0 12px;padding-left:20px}
 .sedes{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
@@ -1944,7 +1946,7 @@ function renderTop() {
     acoes = menu(`${planilha}<button class="mi" data-act="salvar-dados" title="Baixa todos os dados num arquivo que abre na versão independente">${ic("save")}Baixar dados</button>${marcaBtn}`);
   }
   $("#status").innerHTML = st ? `<span class="dot ${cls}"></span><span>${st}</span>` : "";
-  const vs = $("#versao"); if (vs) vs.innerHTML = `<button class="linkish" data-act="sobre">Versão ${APP_VERSAO}${AMB ? ` · <span class="amb">${esc(AMB)}</span>` : ""}</button>`;
+  const vs = $("#versao"); if (vs) vs.innerHTML = `<button class="linkish" data-act="sobre">Versão ${APP_VERSAO}${AMB ? ` · <span class="amb">${esc(AMB)}</span>` : ""}</button>${typeof GDRIVE !== "undefined" ? ` · <a class="linkish" href="manual.html" target="_blank" rel="noopener">Manual de uso</a>` : ""}<div class="autor">Feito por Felippe Ichi</div>`;
   const dd = $("#dados"); if (dd) { const aberto = !!dd.querySelector("details[open]"); dd.innerHTML = acoes; if (aberto) { const m = dd.querySelector("details"); if (m) m.open = true; } }
 }
 function render() {
@@ -1966,8 +1968,9 @@ function dicaIdade(t) { return t && t.regraIdade === "data" ? "Idade completa na
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
 
 /* ============ Versão ============ */
-const APP_VERSAO = "1.5.0";
+const APP_VERSAO = "1.5.1";
 const NOVIDADES = [
+  ["1.5.1", "05/12/2026", ["Manual de uso e página Sobre o sistema dentro do site, com link no rodapé do menu.", "Crédito do autor no rodapé."]],
   ["1.5.0", "04/12/2026", ["Montar grupos manualmente: para torneios internos com sorteio feito no local, escolha o grupo (buraco de saída) de cada jogador. Também serve para editar grupos já sorteados."]],
   ["1.4.2", "03/12/2026", ["Compatível com Cloudflare Access: quando o login expira, o app leva à tela de login em vez de abrir a cópia guardada."]],
   ["1.4.1", "03/12/2026", ["Controle de acesso: o app só abre para as contas Google autorizadas em config.js.", "O site não aparece em buscadores."]],
