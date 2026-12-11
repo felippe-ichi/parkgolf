@@ -165,6 +165,10 @@
 <td>Agrupamento</td>
 <td>Ranking geral e por categoria (idade que o jogador completa no ano), com e sem handicap</td>
 </tr>
+<tr>
+<td>Indicadores por campo</td>
+<td>Cada campo jogado num dia conta como uma rodada (pontos sem handicap, só torneios do ranking finalizados). Por campo: média, rodadas, melhor rodada e holes in one; o de maior média é o "mais difícil". Por jogador: média em cada campo, melhor rodada em cada um, média geral e "melhor campo" (onde fica mais abaixo da média do campo). Cada campo é identificado pelo local do torneio (campo Local na tela Torneio, ou a sede do dia em torneios de duas sedes) mais a letra, para não misturar o "Campo A" de cidades diferentes. Também vai para o Excel, na aba Campos.</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="torneio-em-duas-sedes">Torneio em duas sedes</h2>
@@ -219,7 +223,7 @@
 <li><strong>Sem internet:</strong> tudo continua funcionando no aparelho e é enviado ao Drive quando a conexão volta.</li>
 <li><strong>Acesso ao Google:</strong> o app só enxerga os arquivos que ele mesmo criou no Drive. A autorização vence a cada hora e é renovada sozinha.</li>
 <li><strong>Controle de acesso:</strong> só as contas Google autorizadas entram. Com o Cloudflare Access ligado, quem não está autorizado não abre nem o site.</li>
-<li><strong>Proteções do site:</strong> cabeçalhos de segurança (o app não pode ser embutido em outros sites nem enviar dados para fora do Google), bloqueio de buscadores e testes contra inserção de código malicioso pelos cadastros.</li>
+<li><strong>Proteções do site:</strong> cabeçalhos de segurança (o app não pode ser embutido em outros sites nem enviar dados para fora do Google), bloqueio de buscadores testes contra inserção de código malicioso pelos cadastros e bloqueio de qualquer script embutido na página (o código do app fica no arquivo app.js). Arquivos acima de 30 MB são recusados na importação.</li>
 <li><strong>Arquivar um ano:</strong> os torneios de um ano inteiro podem sair do arquivo de dados do dia a dia e ir para um arquivo próprio no Drive ("Park Golf - arquivo 2026.json"). O ano arquivado pode ser consultado (Início, histórico dos jogadores, Ranking do ano) ou restaurado. Mantém o app leve depois de muitos anos.</li>
 <li><strong>LGPD:</strong> a associação é a controladora dos dados. O app registra apenas dados de cadastro e resultados esportivos.</li>
 </ul>

@@ -8,3 +8,8 @@
     else { el.textContent = textos[k]; if (!v) el.className = "vazio"; }
   });
 })();
+/* Rodapé da página Sobre: acrescenta responsável e contato, se houver */
+(function () {
+  var c = window.PG_CONFIG || {}; var r = document.getElementById("rodape");
+  if (r && (c.responsavel || c.contato)) r.textContent = "Torneios de Park Golf · Feito por Felippe Ichi" + (c.responsavel ? " · " + c.responsavel : "") + (c.contato ? " · " + c.contato : "");
+})();
