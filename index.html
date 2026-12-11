@@ -491,7 +491,7 @@ table.pl{width:100%;border-collapse:collapse;table-layout:fixed;font-family:Cali
 .pl .nome{font-size:15pt;line-height:1.12;border-right:0}
 .pl .nome .sob{display:block}
 .pl .nome.longo{font-size:12pt}
-.pl .lid{font-size:7pt;text-align:right;border-left:0}
+.pl .plid{font-size:7pt;text-align:right;border-left:0;vertical-align:middle!important}
 .pl .r-id td{height:13.5mm}
 .pl .id{font-size:10.5pt;text-align:center;vertical-align:middle}
 .pl .gen{font-size:17pt;font-weight:400;text-align:center}
@@ -1007,7 +1007,12 @@ function classificarAgremiacoes(t, linhas) {
    soma o ajuste da sua colocação (hcpAjuste[0] para o 1º, [1] para o 2º...), dentro dos limites hcpMin e hcpMax.
    Ex.: começa com -13, vence (+3) e passa a -10 no torneio seguinte. */
 const RANKING_PADRAO = { criterio: "pontos", pontos: [10, 8, 6, 5, 4, 3, 2, 1], minTorneios: 3, nMelhores: 6, hcpInicial: -13, hcpAjuste: [3, 2, 1], hcpMin: -30, hcpMax: null, hcpEscopo: "categoria", hcpBase: "com", hcpJog: {} };
-function cfgRankingDe(todos, ano) { const c = (todos || {})[ano] || {}; return { ...RANKING_PADRAO, ...c, hcpJog: { ...(c.hcpJog || {}) } }; }
+/* Regras do ano; um ano ainda sem regras próprias herda as do ano anterior mais recente (menos os handicaps iniciais por jogador) */
+function cfgRankingDe(todos, ano) {
+  todos = todos || {}; let c = todos[ano];
+  if (!c) { const ant = Object.keys(todos).filter(a => a < String(ano)).sort().pop(); c = ant ? { ...todos[ant], hcpJog: {} } : {}; }
+  return { ...RANKING_PADRAO, ...c, hcpJog: { ...(c.hcpJog || {}) } };
+}
 function anoTorneio(t) { return String((t && t.datas && t.datas[0]) || (t && t.criadoEm) || "").slice(0, 4); }
 function torneiosRanking(torneios, ano) {
   return Object.entries(torneios || {}).filter(([, t]) => t.rankingAnual && anoTorneio(t) === String(ano))
@@ -2046,8 +2051,10 @@ function dicaIdade(t) { return t && t.regraIdade === "data" ? "Idade completa na
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
 
 /* ============ Versão ============ */
-const APP_VERSAO = "1.7.0";
+const APP_VERSAO = "1.7.2";
 const NOVIDADES = [
+  ["1.7.2", "11/12/2026", ["Cartão do jogador sem a indicação de líder: o nome ocupa a linha inteira."]],
+  ["1.7.1", "11/12/2026", ["Ranking do ano: um ano novo herda as regras do ano anterior (os handicaps recomeçam do valor inicial).", "Criar o próximo torneio mantém a marcação de torneio interno."]],
   ["1.7.0", "11/12/2026", ["Arquivar um ano: os torneios de um ano inteiro vão para um arquivo próprio no Google Drive, deixando o app leve. O ano arquivado pode ser consultado (Início, histórico dos jogadores, Ranking do ano) ou restaurado."]],
   ["1.6.1", "11/12/2026", ["Handicap do ranking anual pode ficar positivo: sem limite máximo por padrão."]],
   ["1.6.0", "11/12/2026", ["Ranking do ano: torneios internos marcados formam o ranking anual, com e sem handicap, no geral e por categoria.", "Handicap do ano automático: começa num valor inicial e muda conforme a colocação em cada torneio (regras configuráveis).", "Classificação do torneio com e sem handicap nos torneios do ranking."]],
@@ -2717,7 +2724,7 @@ function vTorneio() {
   <div class="bar"><button class="btn pri" data-act="novo-torneio">Criar novo torneio</button><button class="btn" data-act="dup-torneio">Criar novo com estas configurações</button><button class="btn danger" data-act="del-torneio" style="margin-left:auto">Excluir este torneio</button></div>`;
 }
 function criarTorneio(copia) {
-  const tid = "t" + uid(); const base = copia ? { nome: T().nome + " (cópia)", dias: T().dias, porGrupo: T().porGrupo, campos: T().campos.slice(), buracos: T().buracos, categorias: JSON.parse(JSON.stringify(T().categorias)), formato: T().formato, premiados: T().premiados, regraIdade: T().regraIdade || "ano", agremModo: T().agremModo, agremN: T().agremN, multiSede: T().multiSede, sedes: T().sedes, evitarCidade: T().evitarCidade, exigirFederado: T().exigirFederado } : {};
+  const tid = "t" + uid(); const base = copia ? { nome: T().nome + " (cópia)", dias: T().dias, porGrupo: T().porGrupo, campos: T().campos.slice(), buracos: T().buracos, categorias: JSON.parse(JSON.stringify(T().categorias)), formato: T().formato, premiados: T().premiados, regraIdade: T().regraIdade || "ano", agremModo: T().agremModo, agremN: T().agremN, multiSede: T().multiSede, sedes: T().sedes, evitarCidade: T().evitarCidade, exigirFederado: T().exigirFederado, rankingAnual: !!T().rankingAnual } : {};
   const t = novoTorneio(base);
   salvarTorneio(tid, t); Store.set("placares/" + tid, { notas: {} }); definirAtual(tid); irPara("torneio"); toast("Torneio criado.");
   setTimeout(() => { const el = $("#t-nome"); if (el) { el.focus(); el.select(); } }, 50);
@@ -3005,7 +3012,7 @@ function gerarDoc(k, t) {
     const js = jogadoresDoTorneio(t);
     return chunk(js, 3).map(pg => `<div class="sheet land pl-sheet"><div class="pl-row">${pg.map(j => { const p = j.p; return `<table class="pl ${fc(p)}">
       <colgroup><col style="width:26%"><col style="width:19%"><col style="width:18%"><col style="width:18.5%"><col style="width:18.5%"></colgroup>
-      <tr class="r-nome"><td colspan="4" class="nome${String(p.nome || "").trim().length > 22 || String(p.sobrenome || "").trim().length > 22 ? " longo" : ""}">${esc(String(p.nome || "").trim())}<span class="sob">${esc(String(p.sobrenome || "").trim())}</span></td><td class="lid">${j.lider ? "LIDER" : ""}</td></tr>
+      <tr class="r-nome"><td colspan="5" class="nome${String(p.nome || "").trim().length > 22 || String(p.sobrenome || "").trim().length > 22 ? " longo" : ""}">${esc(String(p.nome || "").trim())}<span class="sob">${esc(String(p.sobrenome || "").trim())}</span></td></tr>
       <tr class="r-id"><td colspan="2" rowspan="2" class="id">${esc(p.codigo)}</td><td class="gen">${esc(p.genero)}</td><td colspan="2" class="ida">${idadeNoTorneio(p, t) ?? ""}</td></tr>
       <tr class="r-cid"><td colspan="3" class="cid">${esc(p.cidade)}</td></tr>
       <tr class="r-cp"><td colspan="2" rowspan="2" class="pcat">${esc(categoriaDe(p, t))}</td><td colspan="3" class="cpl">Campo de partida</td></tr>
