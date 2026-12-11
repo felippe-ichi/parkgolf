@@ -1040,9 +1040,9 @@ function rankingAnual(cfg, lista, players, modo, ano) {
   const jog = {};
   fin.forEach(([tid, t, notas]) => {
     const { linhas } = classificar(t, players, notas, { semHcp: modo === "sem" }); const posG = posicoesGeral(linhas);
-    linhas.forEach(l => { if (l.total === null) return; const r = jog[l.key] = jog[l.key] || { key: l.key, p: l.p, porT: {} }; r.porT[tid] = { total: l.total, h: l.h, posCat: l.pos, posGeral: posG[l.key] }; });
+    linhas.forEach(l => { if (l.total === null) return; const r = jog[l.key] = jog[l.key] || { key: l.key, p: l.p, porT: {} }; r.porT[tid] = { total: l.total, h: l.h, posCat: l.pos, posGeral: posG[l.key], hio: l.hioN || 0, hioLista: l.hioLista || [] }; });
   });
-  const base = Object.values(jog).map(r => { const p = players[r.key] || r.p; return { ...r, p, cat: categoriaDe(p, tRef) || "Sem categoria", n: Object.keys(r.porT).length }; });
+  const base = Object.values(jog).map(r => { const p = players[r.key] || r.p; return { ...r, p, cat: categoriaDe(p, tRef) || "Sem categoria", n: Object.keys(r.porT).length, hio: Object.values(r.porT).reduce((s, x) => s + (x.hio || 0), 0) }; });
   const crit = ["pontos", "media", "melhores"].includes(cfg.criterio) ? cfg.criterio : "pontos";
   const pontuar = (arr, escopo) => {
     const rows = arr.map(r => {
@@ -2051,8 +2051,9 @@ function dicaIdade(t) { return t && t.regraIdade === "data" ? "Idade completa na
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
 
 /* ============ Versão ============ */
-const APP_VERSAO = "1.7.2";
+const APP_VERSAO = "1.7.3";
 const NOVIDADES = [
+  ["1.7.3", "11/12/2026", ["Ranking do ano mostra os holes in one de cada jogador no ano, com uma tabela de quem fez, quantos e em qual buraco (também no Excel)."]],
   ["1.7.2", "11/12/2026", ["Cartão do jogador sem a indicação de líder: o nome ocupa a linha inteira."]],
   ["1.7.1", "11/12/2026", ["Ranking do ano: um ano novo herda as regras do ano anterior (os handicaps recomeçam do valor inicial).", "Criar o próximo torneio mantém a marcação de torneio interno."]],
   ["1.7.0", "11/12/2026", ["Arquivar um ano: os torneios de um ano inteiro vão para um arquivo próprio no Google Drive, deixando o app leve. O ano arquivado pode ser consultado (Início, histórico dos jogadores, Ranking do ano) ou restaurado."]],
@@ -2362,7 +2363,7 @@ function vRanking() {
   else if (lista.length && S.rkTab === "hcp") corpo = vRankingHcp(cfg, ano, lista);
   else if (lista.length) corpo = vRankingTabela(cfg, ano, lista, S.rkTab);
   return `<div class="ph"><div><h1>Ranking do ano</h1><p class="lead">Consolidado dos torneios internos marcados para o ranking: melhores do ano com e sem handicap, no geral e por categoria.</p></div><div class="ph-a"><select id="rk-ano" aria-label="Ano" style="width:auto">${anos.map(a => `<option ${a === ano ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>${fin.length ? `<button class="btn" data-act="rk-xlsx">${ic("download")}Baixar ranking em Excel</button>` : ""}</div></div>
-  ${lista.length ? `<div class="facts"><div class="fact"><strong class="num">${fin.length}</strong><span>${fin.length === 1 ? "torneio finalizado" : "torneios finalizados"}</span></div><div class="fact"><strong class="num">${abertos}</strong><span>em andamento</span></div><div class="fact"><strong class="num">${new Set(fin.flatMap(([, t]) => (t.grupos || []).flatMap(g => g.jogadores.map(j => j.key)))).size}</strong><span>jogadores no ano</span></div><div class="fact"><strong style="font-size:15px;line-height:1.35">${esc(nomeCrit)}</strong><span>critério</span></div></div>` : ""}
+  ${lista.length ? `<div class="facts"><div class="fact"><strong class="num">${fin.length}</strong><span>${fin.length === 1 ? "torneio finalizado" : "torneios finalizados"}</span></div><div class="fact"><strong class="num">${abertos}</strong><span>em andamento</span></div><div class="fact"><strong class="num">${new Set(fin.flatMap(([, t]) => (t.grupos || []).flatMap(g => g.jogadores.map(j => j.key)))).size}</strong><span>jogadores no ano</span></div><div class="fact"><strong class="num">${fin.reduce((s, [tid, t]) => s + classificar(t, S.players, notasDe(tid)).linhas.reduce((a, l) => a + (l.hioN || 0), 0), 0)}</strong><span>holes in one no ano</span></div><div class="fact"><strong style="font-size:15px;line-height:1.35">${esc(nomeCrit)}</strong><span>critério</span></div></div>` : ""}
   <div class="tabs" role="tablist">${abas.map(([k, n]) => `<button class="tab" role="tab" data-rk-tab="${k}" aria-selected="${S.rkTab === k}">${n}</button>`).join("")}</div>
   ${corpo}`;
 }
@@ -2372,13 +2373,24 @@ function vRankingTabela(cfg, ano, lista, modo) {
   const crit = r.crit; const vCab = crit === "pontos" ? "Pontos" : crit === "media" ? "Média" : `Soma ${cfg.nMelhores} melhores`;
   const esc_ = S.rkEsc === "cat" ? "cat" : "geral";
   const tabela = (rows, titulo) => `${titulo ? `<h2>${esc(titulo)} <span class="muted small">${plural(rows.length, "jogador", "jogadores")}</span></h2>` : ""}
-  <div class="tw"><table class="t podium"><thead><tr><th class="c">Pos.</th><th>Jogador</th><th class="hide-sm">Cidade</th>${esc_ === "geral" ? `<th class="c">Cat.</th>` : ""}<th class="c">Torneios</th>${r.torneios.map(({ t }) => `<th class="r hide-sm" title="${esc(t.nome)}">${mesCurto(t)}</th>`).join("")}<th class="r">${vCab}</th></tr></thead><tbody>
-  ${rows.length ? rows.map(x => `<tr class="${x.pos && x.pos <= 3 ? "prem" : ""} ${x.p.genero === "F" ? "f" : ""}"><td class="c pos num">${x.pos ? x.pos + "º" : "–"}</td><td class="nm">${esc(nomeExib(x.p))}${x.vitorias ? ` <span class="tag lider" title="Vitórias">${x.vitorias}× 1º</span>` : ""}</td><td class="hide-sm">${esc(tc(x.p.cidade, 1))}</td>${esc_ === "geral" ? `<td class="c">${esc(x.cat)}</td>` : ""}<td class="c num">${x.n}</td>${r.torneios.map(({ tid }) => { const c = x.porT[tid]; return `<td class="r num hide-sm">${c ? (crit === "pontos" ? `${c.pts}<span class="muted small"> (${c.pos ? c.pos + "º" : "–"})</span>` : `${c.total}`) : `<span class="muted">–</span>`}</td>`; }).join("")}<td class="r num"><b>${x.valor ?? ""}</b>${x.elegivel ? "" : `<div class="muted small">faltam torneios</div>`}</td></tr>`).join("") : `<tr><td colspan="20" class="empty">Ninguém nesta categoria.</td></tr>`}
+  <div class="tw"><table class="t podium"><thead><tr><th class="c">Pos.</th><th>Jogador</th><th class="hide-sm">Cidade</th>${esc_ === "geral" ? `<th class="c">Cat.</th>` : ""}<th class="c">Torneios</th><th class="c" title="Holes in one no ano">HIO</th>${r.torneios.map(({ t }) => `<th class="r hide-sm" title="${esc(t.nome)}">${mesCurto(t)}</th>`).join("")}<th class="r">${vCab}</th></tr></thead><tbody>
+  ${rows.length ? rows.map(x => `<tr class="${x.pos && x.pos <= 3 ? "prem" : ""} ${x.p.genero === "F" ? "f" : ""}"><td class="c pos num">${x.pos ? x.pos + "º" : "–"}</td><td class="nm">${esc(nomeExib(x.p))}${x.vitorias ? ` <span class="tag lider" title="Vitórias">${x.vitorias}× 1º</span>` : ""}</td><td class="hide-sm">${esc(tc(x.p.cidade, 1))}</td>${esc_ === "geral" ? `<td class="c">${esc(x.cat)}</td>` : ""}<td class="c num">${x.n}</td><td class="c num">${x.hio ? `<b>${x.hio}</b>` : `<span class="muted">–</span>`}</td>${r.torneios.map(({ tid }) => { const c = x.porT[tid]; return `<td class="r num hide-sm">${c ? (crit === "pontos" ? `${c.pts}<span class="muted small"> (${c.pos ? c.pos + "º" : "–"})</span>` : `${c.total}`) : `<span class="muted">–</span>`}</td>`; }).join("")}<td class="r num"><b>${x.valor ?? ""}</b>${x.elegivel ? "" : `<div class="muted small">faltam torneios</div>`}</td></tr>`).join("") : `<tr><td colspan="20" class="empty">Ninguém nesta categoria.</td></tr>`}
   </tbody></table></div>`;
   const expl = crit === "pontos" ? `Pontos por colocação em cada torneio (${esc((cfg.pontos || []).map((p, i) => `${i + 1}º ${p}`).join(", "))}); mais pontos vence; empate desfeito pelo número de vitórias. Entre parênteses, a colocação no torneio${esc_ === "cat" ? " dentro da categoria" : " no geral"}.` : crit === "media" ? `Média dos totais ${modo === "com" ? "com" : "sem"} handicap; menor média vence. Só é classificado quem jogou ao menos ${cfg.minTorneios} torneios.` : `Soma dos ${cfg.nMelhores} menores totais ${modo === "com" ? "com" : "sem"} handicap; menor soma vence. Só é classificado quem jogou ao menos ${cfg.nMelhores} torneios.`;
   return `<div class="bar"><div class="seg" role="radiogroup" aria-label="Agrupamento"><label><input type="radio" name="rk-esc" value="geral" ${esc_ === "geral" ? "checked" : ""}>Geral</label><label><input type="radio" name="rk-esc" value="cat" ${esc_ === "cat" ? "checked" : ""}>Por categoria</label></div></div>
   <p class="muted small">${expl} Contam só os torneios finalizados. Categoria pela idade que o jogador completa em ${esc(ano)}.</p>
-  ${esc_ === "geral" ? tabela(r.geral) : Object.entries(r.porCat).map(([c, rows]) => tabela(rows, c)).join("")}`;
+  ${esc_ === "geral" ? tabela(r.geral) : Object.entries(r.porCat).map(([c, rows]) => tabela(rows, c)).join("")}
+  ${vHioAno(r)}`;
+}
+/* Holes in one do ano: quem fez, quantos e onde */
+function vHioAno(r) {
+  const tn = Object.fromEntries(r.torneios.map(({ tid, t }) => [tid, t]));
+  const rows = r.geral.filter(x => x.hio).sort((a, b) => b.hio - a.hio || byName(a.p, b.p));
+  const tot = rows.reduce((s, x) => s + x.hio, 0);
+  return `<h2>Holes in one do ano <span class="muted small">${tot ? `${plural(tot, "hole in one", "holes in one")} · ${plural(rows.length, "jogador", "jogadores")}` : "nenhum ainda"}</span></h2>
+  ${rows.length ? `<div class="tw"><table class="t"><thead><tr><th>Jogador</th><th class="hide-sm">Cidade</th><th class="c">Cat.</th><th class="c">Quantidade</th><th>Onde</th></tr></thead><tbody>
+  ${rows.map(x => `<tr class="${x.p.genero === "F" ? "f" : ""}"><td class="nm">${esc(nomeExib(x.p))}</td><td class="hide-sm">${esc(tc(x.p.cidade, 1))}</td><td class="c">${esc(x.cat)}</td><td class="c num"><b>${x.hio}</b></td><td class="small">${Object.entries(x.porT).filter(([, c]) => c.hio).map(([tid, c]) => `${esc(mesCurto(tn[tid]))}: ${esc(c.hioLista.join(", "))}`).join(" · ")}</td></tr>`).join("")}
+  </tbody></table></div>` : `<p class="muted small">Nenhum hole in one nos torneios finalizados do ano.</p>`}`;
 }
 function hcpLinhasAno(cfg, ano, lista) {
   const fin = lista.filter(([, t]) => t.finalizado); const keys = new Set();
@@ -2421,8 +2433,8 @@ async function baixarRanking() {
   ["com", "sem"].forEach(modo => {
     const r = rankingAnual(cfg, lista2, S.players, modo, ano); const tcols = r.torneios.map(({ t }) => `${t.nome} (${fmtDate(t.datas && t.datas[0])})`);
     const vCab = r.crit === "pontos" ? "Pontos" : r.crit === "media" ? "Média" : `Soma ${cfg.nMelhores} melhores`;
-    const linha = (x, escopo) => [x.pos || "", x.p.codigo || "", nomeExib(x.p), x.p.cidade || "", x.cat, x.n, ...r.torneios.map(({ tid }) => { const c = x.porT[tid]; return c ? (r.crit === "pontos" ? c.pts : c.total) : ""; }), x.valor ?? "", x.elegivel ? "" : "faltam torneios"];
-    const cab = ["Posição", "ID", "Jogador", "Cidade", "Categoria", "Torneios", ...tcols, vCab, "Obs."];
+    const linha = (x, escopo) => [x.pos || "", x.p.codigo || "", nomeExib(x.p), x.p.cidade || "", x.cat, x.n, x.hio || "", ...r.torneios.map(({ tid }) => { const c = x.porT[tid]; return c ? (r.crit === "pontos" ? c.pts : c.total) : ""; }), x.valor ?? "", x.elegivel ? "" : "faltam torneios"];
+    const cab = ["Posição", "ID", "Jogador", "Cidade", "Categoria", "Torneios", "Holes in one", ...tcols, vCab, "Obs."];
     const geral = [cab, ...r.geral.map(x => linha(x))];
     const cats = [["Categoria", ...cab]]; Object.entries(r.porCat).forEach(([c, rows]) => rows.forEach(x => cats.push([c, ...linha(x)])));
     const nome = modo === "com" ? "Com HCP" : "Sem HCP";
@@ -2433,6 +2445,10 @@ async function baixarRanking() {
   const hrows = [["ID", "Jogador", "Inicial", ...fin.flatMap(([, t]) => [`${t.nome} - usado`, `${t.nome} - depois`]), "Próximo"]];
   hl.forEach(x => hrows.push([x.p.codigo || "", nomeExib(x.p), x.ini ?? cfg.hcpInicial, ...x.porT.flatMap(c => [c.antes ?? "", c.depois ?? ""]), x.atual]));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(hrows), "Handicaps");
+  { const r = rankingAnual(cfg, lista2, S.players, "com", ano); const tn = Object.fromEntries(r.torneios.map(({ tid, t }) => [tid, t]));
+    const hr = [["Jogador", "ID", "Cidade", "Categoria", "Holes in one", "Onde"]];
+    r.geral.filter(x => x.hio).sort((a, b) => b.hio - a.hio || byName(a.p, b.p)).forEach(x => hr.push([nomeExib(x.p), x.p.codigo || "", x.p.cidade || "", x.cat, x.hio, Object.entries(x.porT).filter(([, c]) => c.hio).map(([tid, c]) => `${tn[tid].nome}: ${c.hioLista.join(", ")}`).join(" | ")]));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(hr), "Holes in one"); }
   const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
   await baixar(`Ranking ${ano}.xlsx`, new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
 }
