@@ -9,7 +9,7 @@
 <main class="ajuda">
 <h1>Manual de uso</h1>
 <p class="sub">Passo a passo para organizar um torneio, da primeira entrada à finalização.</p>
-<nav class="toc" aria-label="Nesta página"><b>Nesta página</b><ol><li><a href="#primeiro-acesso">Primeiro acesso</a></li><li><a href="#cadastro-de-jogadores">Cadastro de jogadores</a></li><li><a href="#criar-e-configurar-o-torneio">Criar e configurar o torneio</a></li><li><a href="#inscricoes">Inscrições</a></li><li><a href="#grupos">Grupos</a></li><li><a href="#impressos">Impressos</a></li><li><a href="#lancar-resultados-e-finalizar">Lançar resultados e finalizar</a></li><li><a href="#torneio-em-duas-sedes">Torneio em duas sedes</a></li><li><a href="#dados-e-arquivos">Dados e arquivos</a></li><li><a href="#perguntas-frequentes-e-problemas-comuns">Perguntas frequentes e problemas comuns</a></li></ol></nav>
+<nav class="toc" aria-label="Nesta página"><b>Nesta página</b><ol><li><a href="#primeiro-acesso">Primeiro acesso</a></li><li><a href="#cadastro-de-jogadores">Cadastro de jogadores</a></li><li><a href="#criar-e-configurar-o-torneio">Criar e configurar o torneio</a></li><li><a href="#inscricoes">Inscrições</a></li><li><a href="#grupos">Grupos</a></li><li><a href="#impressos">Impressos</a></li><li><a href="#lancar-resultados-e-finalizar">Lançar resultados e finalizar</a></li><li><a href="#torneio-em-duas-sedes">Torneio em duas sedes</a></li><li><a href="#ranking-do-ano-torneios-internos">Ranking do ano (torneios internos)</a></li><li><a href="#dados-e-arquivos">Dados e arquivos</a></li><li><a href="#perguntas-frequentes-e-problemas-comuns">Perguntas frequentes e problemas comuns</a></li></ol></nav>
 <div class="conteudo">
 <h2 id="primeiro-acesso">Primeiro acesso</h2>
 <p>Feito uma vez em cada aparelho, com internet.</p>
@@ -168,6 +168,16 @@
 <li>Finalize o torneio uma única vez, depois que as duas sedes terminarem.</li>
 </ol>
 <p><strong>Torneio numa conta do evento:</strong> quando cada agremiação tem a própria conta, o organizador usa uma conta só para o evento. Depois de finalizar, clica em <strong>Baixar arquivo do torneio</strong> e envia o arquivo às agremiações. Cada uma usa <strong>Início › Importar torneio finalizado</strong> para trazer o torneio ao próprio histórico.</p>
+<h2 id="ranking-do-ano-torneios-internos">Ranking do ano (torneios internos)</h2>
+<p>Para agremiações que fazem um torneio interno por mês e premiam os melhores do ano, com e sem handicap.</p>
+<ol>
+<li>Em <strong>Ranking do ano</strong> (menu lateral), aba <strong>Regras</strong>, escolha o critério do melhor do ano: <strong>pontos por colocação</strong>, <strong>média dos totais</strong> (com mínimo de torneios) ou <strong>soma dos N melhores</strong>. Ajuste o <strong>handicap inicial</strong> (ex.: −13), o <strong>ajuste por colocação</strong> (ex.: 3, 2, 1) e os limites.</li>
+<li>Em cada torneio interno, na tela <strong>Torneio</strong>, marque <strong>Torneio interno: conta para o ranking anual</strong>.</li>
+<li>Ao lançar os pontos, a coluna <strong>HCP</strong> já vem preenchida pelo ranking e não é digitada. Na aba <strong>Classificação</strong>, alterne entre <strong>Com handicap</strong> e <strong>Sem handicap</strong>.</li>
+<li>Ao <strong>finalizar</strong> o torneio, o handicap de cada jogador muda conforme a colocação: quem começou com −13 e venceu (+3) joga o próximo com −10.</li>
+<li>Em <strong>Ranking do ano</strong>, veja as abas <strong>Com handicap</strong> e <strong>Sem handicap</strong>, no <strong>Geral</strong> ou <strong>Por categoria</strong>, e a aba <strong>Handicaps</strong> com a evolução de cada jogador. <strong>Baixar ranking em Excel</strong> gera a planilha completa.</li>
+</ol>
+<p><strong>Handicap inicial diferente para um jogador:</strong> na aba <strong>Handicaps</strong>, digite o valor na coluna <strong>Inicial</strong>. Depois de mudar regras ou um valor inicial com torneios já finalizados, use <strong>Recalcular handicaps</strong>.</p>
 <h2 id="dados-e-arquivos">Dados e arquivos</h2>
 <p>Tudo fica no Google Drive da associação, na pasta "Park Golf". O menu <strong>Dados e arquivos</strong>, no rodapé do menu lateral, reúne o resto:</p>
 <div class="tw"><table>
@@ -204,6 +214,13 @@
 </tr>
 </tbody>
 </table></div>
+<p><strong>Arquivar um ano:</strong> depois de alguns anos, para o app continuar leve, os torneios de um ano inteiro podem ir para um arquivo próprio na pasta do Google Drive ("Park Golf - arquivo 2026.json").</p>
+<ol>
+<li>No <strong>Início</strong>, em <strong>Anos arquivados</strong>, clique em <strong>Arquivar um ano</strong> e escolha o ano. Todos os torneios do ano precisam estar finalizados.</li>
+<li>O app grava o arquivo no Drive, confere se ficou completo e só então tira esses torneios dos dados do dia a dia. Sem o Drive conectado, o arquivo é baixado e o app pede para você confirmar que o guardou.</li>
+<li>Para consultar, clique em <strong>Consultar</strong> (ou <strong>Abrir arquivo</strong>, se ele foi baixado). Os torneios do ano voltam a aparecer no Início, no histórico dos jogadores e no Ranking do ano, só para consulta, até você clicar em <strong>Fechar consulta</strong>.</li>
+<li><strong>Restaurar</strong> traz o ano de volta para os dados do dia a dia.</li>
+</ol>
 <p><strong>Recuperar dados de um dia anterior:</strong> o app guarda no Drive uma cópia por dia, das 30 mais recentes. Baixe a cópia do dia desejado no Drive e use <strong>Abrir arquivo de dados</strong>. O Google Drive também guarda versões anteriores de cada arquivo (botão direito › Gerenciar versões).</p>
 <h2 id="perguntas-frequentes-e-problemas-comuns">Perguntas frequentes e problemas comuns</h2>
 <div class="tw"><table>
@@ -249,6 +266,10 @@
 <tr>
 <td>O app não mostra a versão nova</td>
 <td>Feche e abra o app duas vezes com internet, ou aperte Ctrl+F5 no computador.</td>
+</tr>
+<tr>
+<td>O app ficou lento para sincronizar depois de muitos anos</td>
+<td>Arquive os anos antigos no Início, em Anos arquivados.</td>
 </tr>
 <tr>
 <td>Vou jogar num local sem internet</td>

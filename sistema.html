@@ -9,7 +9,7 @@
 <main class="ajuda">
 <h1>Sobre o sistema</h1>
 <p class="sub">Como o Park Golf funciona: módulos, regras de cálculo e onde ficam os dados.</p>
-<nav class="toc" aria-label="Nesta página"><b>Nesta página</b><ol><li><a href="#o-que-e-e-para-quem">O que é e para quem</a></li><li><a href="#o-fluxo-de-um-torneio">O fluxo de um torneio</a></li><li><a href="#modulos-em-detalhe">Módulos em detalhe</a></li><li><a href="#regras-de-calculo">Regras de cálculo</a></li><li><a href="#torneio-em-duas-sedes">Torneio em duas sedes</a></li><li><a href="#dados-sincronizacao-e-seguranca">Dados, sincronização e segurança</a></li><li><a href="#limites-conhecidos">Limites conhecidos</a></li></ol></nav>
+<nav class="toc" aria-label="Nesta página"><b>Nesta página</b><ol><li><a href="#o-que-e-e-para-quem">O que é e para quem</a></li><li><a href="#o-fluxo-de-um-torneio">O fluxo de um torneio</a></li><li><a href="#modulos-em-detalhe">Módulos em detalhe</a></li><li><a href="#regras-de-calculo">Regras de cálculo</a></li><li><a href="#ranking-do-ano">Ranking do ano</a></li><li><a href="#torneio-em-duas-sedes">Torneio em duas sedes</a></li><li><a href="#dados-sincronizacao-e-seguranca">Dados, sincronização e segurança</a></li><li><a href="#limites-conhecidos">Limites conhecidos</a></li></ol></nav>
 <div class="conteudo">
 <p>O Park Golf é um aplicativo web que organiza torneios de park golf do cadastro dos jogadores até o histórico de resultados, guardando tudo no Google Drive da própria associação.</p>
 <h2 id="o-que-e-e-para-quem">O que é e para quem</h2>
@@ -131,6 +131,42 @@
 </tr>
 </tbody>
 </table></div>
+<h2 id="ranking-do-ano">Ranking do ano</h2>
+<p>Torneios internos marcados para o ranking formam a temporada do ano e geram o consolidado dos melhores do ano.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Regra</th>
+<th>Como funciona</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Torneios que contam</td>
+<td>Os marcados como "torneio interno" na tela Torneio, finalizados, com data no ano</td>
+</tr>
+<tr>
+<td>Handicap do ano</td>
+<td>Começa no valor inicial (padrão −13, ou um valor próprio do jogador). Após cada torneio finalizado, soma o ajuste da colocação (padrão: 1º +3, 2º +2, 3º +1), dentro dos limites configurados (padrão: sem limite máximo, ou seja, pode ficar positivo; mínimo −30). Quem não joga mantém o handicap.</td>
+</tr>
+<tr>
+<td>Colocação usada no ajuste</td>
+<td>Na categoria ou no geral; pela classificação com ou sem handicap (configurável)</td>
+</tr>
+<tr>
+<td>Total com handicap</td>
+<td>Pontos dos campos mais o handicap (−13 tira 13 tacadas)</td>
+</tr>
+<tr>
+<td>Melhor do ano</td>
+<td>Pontos por colocação em cada torneio (padrão 10, 8, 6, 5, 4, 3, 2, 1; empate desfeito por vitórias), média dos totais (com mínimo de torneios) ou soma dos N melhores totais</td>
+</tr>
+<tr>
+<td>Agrupamento</td>
+<td>Ranking geral e por categoria (idade que o jogador completa no ano), com e sem handicap</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="torneio-em-duas-sedes">Torneio em duas sedes</h2>
 <p>Para torneios de 2 dias em duas cidades, os grupos são divididos em duas turmas que trocam de cidade no 2º dia, saindo do mesmo buraco.</p>
 <ul>
@@ -184,6 +220,7 @@
 <li><strong>Acesso ao Google:</strong> o app só enxerga os arquivos que ele mesmo criou no Drive. A autorização vence a cada hora e é renovada sozinha.</li>
 <li><strong>Controle de acesso:</strong> só as contas Google autorizadas entram. Com o Cloudflare Access ligado, quem não está autorizado não abre nem o site.</li>
 <li><strong>Proteções do site:</strong> cabeçalhos de segurança (o app não pode ser embutido em outros sites nem enviar dados para fora do Google), bloqueio de buscadores e testes contra inserção de código malicioso pelos cadastros.</li>
+<li><strong>Arquivar um ano:</strong> os torneios de um ano inteiro podem sair do arquivo de dados do dia a dia e ir para um arquivo próprio no Drive ("Park Golf - arquivo 2026.json"). O ano arquivado pode ser consultado (Início, histórico dos jogadores, Ranking do ano) ou restaurado. Mantém o app leve depois de muitos anos.</li>
 <li><strong>LGPD:</strong> a associação é a controladora dos dados. O app registra apenas dados de cadastro e resultados esportivos.</li>
 </ul>
 <h2 id="limites-conhecidos">Limites conhecidos</h2>

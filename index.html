@@ -943,21 +943,32 @@ function diffInscricoes(t) {
 
 /* ============ Pontuação ============ */
 function somaDia(arr) { if (!arr) return null; const v = arr.filter(x => x !== null && x !== undefined && x !== ""); return v.length ? v.reduce((a, b) => a + (+b), 0) : null; }
-function totalDe(n, t) {
-  if (!n) return { s1: null, s2: null, total: null };
+/* Handicap usado no total. Em torneios do ranking anual ele vem do ranking (congelado ao finalizar, em t.hcp);
+   nos demais, do que foi digitado na coluna HCP. */
+function hcpEfetivo(t, key, n) {
+  if (t && t.rankingAnual && key) {
+    if (t.hcp && t.hcp[key] !== undefined && t.hcp[key] !== null) return +t.hcp[key];
+    if (typeof HCP_ANUAL === "function") { const v = HCP_ANUAL(t, key); if (v !== null && v !== undefined && !isNaN(v)) return +v; }
+  }
+  return (!n || n.h === null || n.h === undefined || n.h === "") ? null : +n.h;
+}
+function totalDe(n, t, key, semHcp) {
+  if (!n) return { s1: null, s2: null, total: null, h: semHcp ? null : hcpEfetivo(t, key, n) };
   const s1 = somaDia(n.d1), s2 = t.dias > 1 ? somaDia(n.d2) : null;
-  const h = (n.h === null || n.h === undefined || n.h === "") ? 0 : +n.h;
+  const hv = semHcp ? null : hcpEfetivo(t, key, n); const h = hv === null ? 0 : hv;
   let base = null;
   if (t.formato === "melhor" && t.dias > 1) { if (s1 !== null && s2 !== null) base = Math.min(s1, s2); else base = s1 !== null ? s1 : s2; }
   else { if (s1 !== null || s2 !== null) base = (s1 || 0) + (s2 || 0); }
-  return { s1, s2, total: base === null ? null : base + h };
+  return { s1, s2, total: base === null ? null : base + h, h: hv };
 }
-function classificar(t, players, notas) {
+/* opts.semHcp: classificação sem handicap (pontos brutos) */
+function classificar(t, players, notas, opts) {
+  const semHcp = !!(opts && opts.semHcp);
   const linhas = [];
   (t.grupos || []).forEach(g => g.jogadores.forEach(j => {
     const p = players[j.key] || j.snap; const n = notas[j.key];
-    const tt = totalDe(n, t);
-    const hl = listaHIO(n && n.hio, t); linhas.push({ key: j.key, p, grupo: rotulo(g.id), turma: g.turma || 0, cat: categoriaDe(p, t), ...tt, h: n && n.h, hio: hl.join(", "), hioLista: hl, hioN: hl.length });
+    const tt = totalDe(n, t, j.key, semHcp);
+    const hl = listaHIO(n && n.hio, t); linhas.push({ key: j.key, p, grupo: rotulo(g.id), turma: g.turma || 0, cat: categoriaDe(p, t), ...tt, hio: hl.join(", "), hioLista: hl, hioN: hl.length });
   }));
   const porCat = {};
   todasCategorias(t).forEach(c => { porCat[c.nome] = []; });
@@ -989,6 +1000,68 @@ function classificarAgremiacoes(t, linhas) {
   let pos = 0, ant = null;
   lista.forEach((a, i) => { if (!a.completa) { a.pos = null; return; } const chave = a.valor + "|" + a.desempate; if (chave !== ant) pos = i + 1; a.pos = pos; ant = chave; });
   return { modo, N, lista };
+}
+/* ============ Ranking anual (torneios internos) ============
+   Torneios marcados com "rankingAnual" no mesmo ano formam a temporada.
+   Handicap: cada jogador começa o ano com hcpInicial (ou o valor próprio em hcpJog) e, a cada torneio finalizado,
+   soma o ajuste da sua colocação (hcpAjuste[0] para o 1º, [1] para o 2º...), dentro dos limites hcpMin e hcpMax.
+   Ex.: começa com -13, vence (+3) e passa a -10 no torneio seguinte. */
+const RANKING_PADRAO = { criterio: "pontos", pontos: [10, 8, 6, 5, 4, 3, 2, 1], minTorneios: 3, nMelhores: 6, hcpInicial: -13, hcpAjuste: [3, 2, 1], hcpMin: -30, hcpMax: null, hcpEscopo: "categoria", hcpBase: "com", hcpJog: {} };
+function cfgRankingDe(todos, ano) { const c = (todos || {})[ano] || {}; return { ...RANKING_PADRAO, ...c, hcpJog: { ...(c.hcpJog || {}) } }; }
+function anoTorneio(t) { return String((t && t.datas && t.datas[0]) || (t && t.criadoEm) || "").slice(0, 4); }
+function torneiosRanking(torneios, ano) {
+  return Object.entries(torneios || {}).filter(([, t]) => t.rankingAnual && anoTorneio(t) === String(ano))
+    .sort(([, a], [, b]) => String((a.datas && a.datas[0]) || "").localeCompare(String((b.datas && b.datas[0]) || "")) || String(a.criadoEm || "").localeCompare(String(b.criadoEm || "")));
+}
+function posicoesGeral(linhas) { const com = linhas.filter(l => l.total !== null); const m = {}; com.forEach(l => { m[l.key] = 1 + com.filter(o => o.total < l.total).length; }); return m; }
+function limitarHcp(cfg, v) { let x = +v; if (cfg.hcpMin !== null && cfg.hcpMin !== "" && !isNaN(+cfg.hcpMin)) x = Math.max(+cfg.hcpMin, x); if (cfg.hcpMax !== null && cfg.hcpMax !== "" && !isNaN(+cfg.hcpMax)) x = Math.min(+cfg.hcpMax, x); return x; }
+/* Handicap antes e depois de um torneio do ranking, pela colocação (usado ao finalizar) */
+function ajusteHcp(cfg, t, players, notas) {
+  const { linhas } = classificar(t, players, notas, { semHcp: cfg.hcpBase === "sem" });
+  const posG = posicoesGeral(linhas); const antes = {}, depois = {}, pos = {};
+  linhas.forEach(l => {
+    const a = hcpEfetivo(t, l.key, notas[l.key]); const h0 = a === null ? +cfg.hcpInicial : a;
+    const p = l.total === null ? null : (cfg.hcpEscopo === "geral" ? posG[l.key] : l.pos);
+    antes[l.key] = h0; pos[l.key] = p;
+    depois[l.key] = p ? limitarHcp(cfg, h0 + (+(cfg.hcpAjuste || [])[p - 1] || 0)) : h0;
+  });
+  return { antes, depois, pos };
+}
+/* Ranking do ano. lista = [[id, torneio, notas], ...] (só os finalizados contam); modo "com" ou "sem" handicap */
+function rankingAnual(cfg, lista, players, modo, ano) {
+  const fin = lista.filter(([, t]) => t.finalizado);
+  const ult = (fin.length ? fin : lista).slice(-1)[0];
+  const tRef = { datas: [ano + "-12-31"], categorias: ult ? ult[1].categorias : novoTorneio().categorias, regraIdade: "ano" };
+  const jog = {};
+  fin.forEach(([tid, t, notas]) => {
+    const { linhas } = classificar(t, players, notas, { semHcp: modo === "sem" }); const posG = posicoesGeral(linhas);
+    linhas.forEach(l => { if (l.total === null) return; const r = jog[l.key] = jog[l.key] || { key: l.key, p: l.p, porT: {} }; r.porT[tid] = { total: l.total, h: l.h, posCat: l.pos, posGeral: posG[l.key] }; });
+  });
+  const base = Object.values(jog).map(r => { const p = players[r.key] || r.p; return { ...r, p, cat: categoriaDe(p, tRef) || "Sem categoria", n: Object.keys(r.porT).length }; });
+  const crit = ["pontos", "media", "melhores"].includes(cfg.criterio) ? cfg.criterio : "pontos";
+  const pontuar = (arr, escopo) => {
+    const rows = arr.map(r => {
+      const porT = {}; Object.entries(r.porT).forEach(([tid, x]) => { const pos = escopo === "geral" ? x.posGeral : x.posCat; porT[tid] = { ...x, pos, pts: crit === "pontos" ? (+(cfg.pontos || [])[pos - 1] || 0) : null }; });
+      const tot = Object.values(porT).map(x => x.total).sort((a, b) => a - b);
+      let valor = null, elegivel = true;
+      if (crit === "pontos") valor = Object.values(porT).reduce((s, x) => s + x.pts, 0);
+      else if (crit === "media") { valor = Math.round(tot.reduce((s, x) => s + x, 0) / tot.length * 10) / 10; elegivel = tot.length >= Math.max(1, +cfg.minTorneios || 1); }
+      else { const N = Math.max(1, +cfg.nMelhores || 1); elegivel = tot.length >= N; valor = tot.slice(0, N).reduce((s, x) => s + x, 0); }
+      const vitorias = Object.values(porT).filter(x => x.pos === 1).length;
+      return { ...r, porT, valor, elegivel, vitorias };
+    });
+    const melhor = (a, b) => crit === "pontos" ? (b.valor - a.valor) || (b.vitorias - a.vitorias) : (a.valor - b.valor);
+    rows.sort((a, b) => (b.elegivel - a.elegivel) || (a.elegivel ? melhor(a, b) : (b.n - a.n)) || byName(a.p, b.p));
+    const el = rows.filter(r => r.elegivel);
+    el.forEach(r => { r.pos = 1 + el.filter(o => melhor(o, r) < 0).length; });
+    rows.filter(r => !r.elegivel).forEach(r => { r.pos = null; });
+    return rows;
+  };
+  const geral = pontuar(base, "geral");
+  const porCat = {}; todasCategorias(tRef).forEach(c => { porCat[c.nome] = []; });
+  base.forEach(r => { (porCat[r.cat] = porCat[r.cat] || []).push(r); });
+  Object.keys(porCat).forEach(c => { porCat[c] = pontuar(porCat[c], "categoria"); });
+  return { crit, geral, porCat, torneios: fin.map(([tid, t]) => ({ tid, t })) };
 }
 /* Hole in one: uma linha por buraco */
 function listaHoleInOne(linhas) {
@@ -1371,7 +1444,9 @@ const S = {
   view: "inicio", fJog: { q: "", cidade: "", genero: "", lider: "", federado: "", pend: false },
   fIns: { q: "", mostrar: "todos", cidade: "" }, fRes: { q: "", grupo: "" }, resTab: "lancar",
   docs: { cartoes: true, crachas: true, sumulas: false, marcadores: false, tabela: false, alfabetica: false },
-  printDia: "todos", marcadorPorJogador: true, prevDoc: "cartoes", carregando: true, demora: false
+  printDia: "todos", marcadorPorJogador: true, prevDoc: "cartoes", carregando: true, demora: false,
+  ranking: {}, rkAno: null, rkTab: "com", rkEsc: "geral", resHcp: "com",
+  arquivos: {}, arq: { torneios: {}, notas: {}, anos: [] }
 };
 const T = () => S.atual && S.torneios[S.atual] ? S.torneios[S.atual] : null;
 const P = (key, snapFallback) => S.players[key] || snapFallback || null;
@@ -1433,6 +1508,8 @@ async function coletarDados() {
   if (S.atual) docs["placares/" + S.atual] = { notas: { ...((docs["placares/" + S.atual] || {}).notas || {}), ...S.notas } };
   docs["config/app"] = { atual: S.atual };
   if (Object.keys(S.marca || {}).length) docs["config/marca"] = S.marca;
+  if (Object.keys(S.ranking || {}).length) docs["config/ranking"] = S.ranking;
+  if (Object.keys(S.arquivos || {}).length) docs["config/arquivos"] = S.arquivos;
   return { app: "torneios-park-golf", versao: VERSAO_DADOS, salvoEm: new Date().toISOString(), docs };
 }
 /* Versão do formato do arquivo de dados. Arquivos antigos são ajustados ao abrir. */
@@ -1788,7 +1865,7 @@ async function gerarConsolidado(dados, soTorneio, so) {
     resumo.push([t.nome, dt(t.datas?.[0]), t.dias == 2 ? dt(t.datas?.[1]) : "", +t.dias || 1, (t.inscritos || []).length, (t.grupos || []).length, linhas.filter(l => l.total !== null).length, linhas.reduce((a, l) => a + l.hioN, 0), t.dias == 2 ? (t.formato === "melhor" ? "Melhor dia" : "Soma dos 2 dias") : "1 dia", t.finalizado ? "Finalizado" : "Em andamento", t.finalizado ? new Date(t.finalizado.em) : ""]);
     Object.entries(porCat).forEach(([cat, arr]) => arr.forEach(l => {
       const n = notas[l.key] || {}; const p = l.p; const premiado = l.pos && l.pos <= t.premiados;
-      const row = [t.nome, dt(t.datas?.[0]), cat, l.pos || "", premiado ? "SIM" : "", p.codigo, p.nome, p.sobrenome, p.genero, p.cidade, idadeNoTorneio(p, t) ?? "", l.grupo, lider[l.key] ? "SIM" : "", n.h ?? ""];
+      const row = [t.nome, dt(t.datas?.[0]), cat, l.pos || "", premiado ? "SIM" : "", p.codigo, p.nome, p.sobrenome, p.genero, p.cidade, idadeNoTorneio(p, t) ?? "", l.grupo, lider[l.key] ? "SIM" : "", l.h ?? ""];
       [1, 2].forEach(d => { camposTodos.forEach(c => { const i = (t.campos || []).indexOf(c); row.push(i >= 0 && t.dias >= d ? ((n["d" + d] || [])[i] ?? "") : ""); }); row.push(t.dias >= d ? (l["s" + d] ?? "") : ""); });
       row.push(l.total ?? "", l.hio || "", l.hioN || ""); res.push(row);
       if (premiado) prem.push([t.nome, dt(t.datas?.[0]), cat, l.pos, l.total, `${p.nome} ${p.sobrenome}`.trim(), p.cidade, p.codigo]);
@@ -1833,6 +1910,7 @@ async function baixarConsolidado() {
 /* ============ Histórico do jogador ============ */
 const cacheNotas = {};
 async function notasDoTorneio(tid) {
+  if (S.arq.notas[tid]) return S.arq.notas[tid];
   if (tid === S.atual) return S.notas;
   if (Store.mode === "db") {
     if (!cacheNotas._carregado) { try { const qs = await Store.db.collection("placares").get(); qs.docs.forEach(d => { cacheNotas[d.id] = (d.data() || {}).notas || {}; }); } catch (e) { } cacheNotas._carregado = true; }
@@ -1842,7 +1920,7 @@ async function notasDoTorneio(tid) {
 }
 async function historicoJogador(key) {
   const out = [];
-  for (const [tid, t] of Object.entries(S.torneios)) {
+  for (const [tid, t] of Object.entries(todosTorneios())) {
     const g = (t.grupos || []).find(g => g.jogadores.some(j => j.key === key));
     if (!g && !(t.inscritos || []).includes(key)) continue;
     let l = null;
@@ -1886,7 +1964,7 @@ async function excluirTorneio() {
   definirAtual(rest[0] || null); toast("Torneio excluído.");
 }
 /* ============ Roteamento e moldura ============ */
-function irPara(v) { if (v !== "inicio" && !VIEWS.some(x => x[0] === v)) v = "inicio"; S.view = v; if (location.hash.slice(1) !== v) atualizarEndereco(v); render(); window.scrollTo(0, 0); }
+function irPara(v) { if (v !== "inicio" && v !== "ranking" && !VIEWS.some(x => x[0] === v)) v = "inicio"; S.view = v; if (location.hash.slice(1) !== v) atualizarEndereco(v); render(); window.scrollTo(0, 0); }
 /* Atualiza o #endereço da tela; em janelas embutidas (prévia do chat) o navegador bloqueia, e a navegação segue sem ele */
 function atualizarEndereco(v) {
   try { history.replaceState(null, "", "#" + v); return; } catch (e) { }
@@ -1905,7 +1983,7 @@ function navMeta(v) {
   return "";
 }
 function renderTop() {
-  $("#steps").innerHTML = `<button class="nav-i nav-home" data-go="inicio" ${S.view === "inicio" ? 'aria-current="page"' : ""}><span class="n">${ic("home")}</span><span class="l">Início</span></button><div class="nav-sep" aria-hidden="true"></div>` + (T() && T().finalizado ? `<div class="nav-cons">${ic("check")}<span>Torneio finalizado<small>Só consulta. Os dados estão bloqueados.</small></span></div>` : "") + VIEWS.map(([v, l], i) => { const fin = (!T() || T().finalizado) && v !== "jogadores"; const m = fin && v !== "resultados" ? "" : navMeta(v); const ok = !fin && etapaFeita(v); return `<button class="nav-i${ok ? " feita" : ""}${fin && (v !== "resultados" || !T()) ? " cons" : ""}" data-go="${v}" ${S.view === v ? 'aria-current="page"' : ""} title="Etapa ${i + 1}${ok ? " (concluída)" : ""}"><span class="n">${ic(ICONE_ETAPA[v])}${ok ? `<span class="ok">${ic("check")}</span>` : ""}</span><span class="l">${l}</span>${m ? `<span class="m num">${esc(m)}</span>` : ""}</button>`; }).join("");
+  $("#steps").innerHTML = `<button class="nav-i nav-home" data-go="inicio" ${S.view === "inicio" ? 'aria-current="page"' : ""}><span class="n">${ic("home")}</span><span class="l">Início</span></button><button class="nav-i nav-home" data-go="ranking" ${S.view === "ranking" ? 'aria-current="page"' : ""}><span class="n">${ic("trophy")}</span><span class="l">Ranking do ano</span></button><div class="nav-sep" aria-hidden="true"></div>` + (T() && T().finalizado ? `<div class="nav-cons">${ic("check")}<span>Torneio finalizado<small>Só consulta. Os dados estão bloqueados.</small></span></div>` : "") + VIEWS.map(([v, l], i) => { const fin = (!T() || T().finalizado) && v !== "jogadores"; const m = fin && v !== "resultados" ? "" : navMeta(v); const ok = !fin && etapaFeita(v); return `<button class="nav-i${ok ? " feita" : ""}${fin && (v !== "resultados" || !T()) ? " cons" : ""}" data-go="${v}" ${S.view === v ? 'aria-current="page"' : ""} title="Etapa ${i + 1}${ok ? " (concluída)" : ""}"><span class="n">${ic(ICONE_ETAPA[v])}${ok ? `<span class="ok">${ic("check")}</span>` : ""}</span><span class="l">${l}</span>${m ? `<span class="m num">${esc(m)}</span>` : ""}</button>`; }).join("");
   const mk = marcaAtual(); const br = $("#brand");
   if (br) br.innerHTML = `${mk.logo ? `<img class="blogo" src="${esc(mk.logo)}" alt="">` : `<svg class="blogo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1D6A43"/><ellipse cx="17" cy="27" rx="10" ry="2.6" fill="rgba(255,255,255,.18)"/><path d="M13 27V7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M14 7.4l10 3.9-10 3.9z" fill="#F2C200"/><circle cx="21" cy="25.6" r="2.3" fill="#fff"/></svg>`}<span class="bt">${esc(mk.nome || "Torneios de Park Golf")}<small>${mk.nome ? "Torneios de Park Golf" : "Gestão de torneios"}</small></span>`;
   const tt = T(); const si = situacao(tt); const ti = $("#tinfo");
@@ -1954,7 +2032,7 @@ function render() {
   renderTop();
   const m = $("#main");
   if (S.carregando && Store.mode !== "local") { m.innerHTML = `<div class="empty">${S.demora ? "Os dados ainda não carregaram. Verifique a conexão; a página tenta de novo sozinha." : "Carregando dados…"}</div>`; return; }
-  const fn = { inicio: vInicio, jogadores: vJogadores, torneio: vTorneio, inscricoes: vInscricoes, grupos: vGrupos, impressos: vImpressos, resultados: vResultados }[S.view];
+  const fn = { inicio: vInicio, ranking: vRanking, jogadores: vJogadores, torneio: vTorneio, inscricoes: vInscricoes, grupos: vGrupos, impressos: vImpressos, resultados: vResultados }[S.view];
   const foco = document.activeElement && document.activeElement.id; const selStart = document.activeElement && document.activeElement.selectionStart;
   m.innerHTML = fn();
   if (foco) { const el = document.getElementById(foco); if (el) { el.focus(); try { if (selStart != null) el.setSelectionRange(selStart, selStart); } catch (e) { } } }
@@ -1968,8 +2046,11 @@ function dicaIdade(t) { return t && t.regraIdade === "data" ? "Idade completa na
 function anoRef(t) { return t && t.datas && t.datas[0] ? +t.datas[0].slice(0, 4) : new Date().getFullYear(); }
 
 /* ============ Versão ============ */
-const APP_VERSAO = "1.5.1";
+const APP_VERSAO = "1.7.0";
 const NOVIDADES = [
+  ["1.7.0", "11/12/2026", ["Arquivar um ano: os torneios de um ano inteiro vão para um arquivo próprio no Google Drive, deixando o app leve. O ano arquivado pode ser consultado (Início, histórico dos jogadores, Ranking do ano) ou restaurado."]],
+  ["1.6.1", "11/12/2026", ["Handicap do ranking anual pode ficar positivo: sem limite máximo por padrão."]],
+  ["1.6.0", "11/12/2026", ["Ranking do ano: torneios internos marcados formam o ranking anual, com e sem handicap, no geral e por categoria.", "Handicap do ano automático: começa num valor inicial e muda conforme a colocação em cada torneio (regras configuráveis).", "Classificação do torneio com e sem handicap nos torneios do ranking."]],
   ["1.5.1", "05/12/2026", ["Manual de uso e página Sobre o sistema dentro do site, com link no rodapé do menu.", "Crédito do autor no rodapé."]],
   ["1.5.0", "04/12/2026", ["Montar grupos manualmente: para torneios internos com sorteio feito no local, escolha o grupo (buraco de saída) de cada jogador. Também serve para editar grupos já sorteados."]],
   ["1.4.2", "03/12/2026", ["Compatível com Cloudflare Access: quando o login expira, o app leva à tela de login em vez de abrir a cópia guardada."]],
@@ -2078,9 +2159,10 @@ function abrirMarca() {
 }
 /* ============ Início ============ */
 function notasDe(tid) {
+  if (S.arq.notas[tid]) return S.arq.notas[tid];
   if (tid === S.atual) return S.notas;
   if (Store.mode === "local") return (Store._lsGet("placares/" + tid) || {}).notas || {};
-  if (!cacheNotas._carregado && !cacheNotas._pedindo) { cacheNotas._pedindo = true; notasDoTorneio("_").then(() => { if (S.view === "inicio") render(); }); }
+  if (!cacheNotas._carregado && !cacheNotas._pedindo) { cacheNotas._pedindo = true; notasDoTorneio("_").then(() => { if (S.view === "inicio" || S.view === "ranking") render(); }); }
   return cacheNotas[tid] || {};
 }
 function resumoTorneio(tid, t) {
@@ -2089,8 +2171,266 @@ function resumoTorneio(tid, t) {
   const ag = classificarAgremiacoes(t, linhas).lista.find(a => a.pos === 1);
   return { linhas, campeoes, comPontos: linhas.filter(l => l.total !== null).length, hio: linhas.reduce((a, l) => a + l.hioN, 0), agremiacao: ag ? ag.nome : "" };
 }
+/* ============ Arquivar ano ============
+   Tira do arquivo de dados do dia a dia os torneios de um ano inteiro e os guarda num arquivo próprio
+   ("Park Golf - arquivo 2026.json") na pasta do Drive. Para consultar, o arquivo é lido e os torneios
+   aparecem no Início, no histórico dos jogadores e no Ranking do ano, só em memória, sem voltar aos dados. */
+function todosTorneios() { return Object.keys(S.arq.torneios).length ? { ...S.torneios, ...S.arq.torneios } : S.torneios; }
+const nomeArquivoAno = ano => `Park Golf - arquivo ${ano}.json`;
+const pastaOk = () => Store.mode === "local" && Vinc.estado === "conectado" && !!Vinc.handle;
+function anosArquivaveis() {
+  const por = {}; Object.entries(S.torneios).forEach(([id, t]) => { const a = anoTorneio(t); if (a) (por[a] = por[a] || []).push(t); });
+  return Object.entries(por).map(([ano, l]) => ({ ano, n: l.length, abertos: l.filter(t => !t.finalizado).length })).sort((a, b) => a.ano.localeCompare(b.ano));
+}
+function escolherAno(anos) {
+  return new Promise(res => {
+    const d = document.createElement("dialog"); d.className = "confirm"; d.setAttribute("aria-modal", "true");
+    const atual = String(new Date().getFullYear());
+    d.innerHTML = `<div class="dlg-h"><h3>Arquivar um ano</h3></div><div class="dlg-b"><p style="margin:0 0 12px">Os torneios do ano escolhido saem do arquivo de dados do dia a dia e vão para um arquivo próprio${pastaOk() ? " na pasta do Google Drive" : ", que será baixado"}. Continuam disponíveis para consulta no Início, no histórico dos jogadores e no Ranking do ano.</p>
+    <div style="display:grid;gap:6px">${anos.map(a => `<label class="chk" style="min-height:34px"><input type="radio" name="arq-ano-r" value="${esc(a.ano)}" ${a.abertos ? "disabled" : ""}> <b>${esc(a.ano)}</b> <span class="muted small">${plural(a.n, "torneio")}${a.abertos ? ` · ${plural(a.abertos, "não finalizado", "não finalizados")}: finalize antes` : ""}${a.ano === atual && !a.abertos ? " · ano em curso" : ""}</span></label>`).join("")}</div></div>
+    <div class="dlg-f"><button class="btn" data-r="0">Cancelar</button><button class="btn pri" data-r="1">Arquivar</button></div>`;
+    document.body.appendChild(d);
+    const fim = v => { try { d.close(); } catch (e) { } d.remove(); res(v); };
+    d.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (!b) return; e.stopPropagation(); if (b.dataset.r === "0") return fim(null); const s = d.querySelector("input[name=arq-ano-r]:checked"); if (!s) { toast("Escolha um ano."); return; } fim(s.value); });
+    d.addEventListener("cancel", e => { e.preventDefault(); fim(null); });
+    d.showModal();
+  });
+}
+async function arquivarAno() {
+  const anos = anosArquivaveis();
+  if (!anos.length) { toast("Não há torneios para arquivar."); return; }
+  const ano = await escolherAno(anos); if (!ano) return;
+  const lista = Object.entries(S.torneios).filter(([, t]) => anoTorneio(t) === ano);
+  if (lista.some(([, t]) => !t.finalizado)) { toast("Finalize todos os torneios do ano antes de arquivar."); return; }
+  const docs = {}; const jog = new Set();
+  for (const [id, t] of lista) { docs["torneios/" + id] = t; docs["placares/" + id] = { notas: await notasDoTorneio(id) }; (t.grupos || []).forEach(g => g.jogadores.forEach(j => jog.add(j.key))); }
+  if (S.ranking && S.ranking[ano]) docs["config/ranking"] = { [ano]: S.ranking[ano] };
+  const arq = { app: "torneios-park-golf-arquivo", versao: 1, ano, salvoEm: new Date().toISOString(), torneios: lista.length, docs };
+  const json = JSON.stringify(arq); const nome = nomeArquivoAno(ano); let onde;
+  if (pastaOk()) {
+    try {
+      await escreverArquivo(Vinc.handle, nome, json);
+      const f = await (await Vinc.handle.getFileHandle(nome)).getFile(); const volta = JSON.parse(await f.text());
+      if (!volta || volta.torneios !== lista.length || Object.keys(volta.docs || {}).length !== Object.keys(docs).length) throw new Error("conferência");
+    } catch (e) { console.error(e); await avisar("Não foi possível gravar e conferir o arquivo do ano na pasta do Google Drive. Nada foi tirado do app. Tente de novo com internet.", "Arquivo não gravado"); return; }
+    onde = "pasta";
+  } else {
+    await baixar(nome, json);
+    if (!(await confirmar(`O arquivo “${nome}” foi baixado.\n\nGuarde-o num lugar seguro (Google Drive, pendrive, e-mail): depois de arquivar, ele é o único lugar onde ficam os ${plural(lista.length, "torneio")} de ${ano}.\n\nJá guardou o arquivo? Tirar os torneios do app agora?`, { titulo: "Guardar o arquivo do ano", ok: "Tirar do app" }))) return;
+    onde = "baixado";
+  }
+  const ids = lista.map(([id]) => id);
+  if (ids.includes(S.atual)) definirAtual(null);
+  const n = { ...S.torneios }; ids.forEach(id => { clearTimeout(timersT[id]); delete pendTorneio[id]; delete n[id]; }); S.torneios = n;
+  await Promise.all(ids.flatMap(id => [Store.del("torneios/" + id), Store.del("placares/" + id)])).catch(() => { });
+  S.arquivos = { ...S.arquivos, [ano]: { arquivo: nome, onde, em: new Date().toISOString(), jogadores: jog.size, torneios: lista.map(([id, t]) => ({ id, nome: t.nome, data: (t.datas && t.datas[0]) || "" })) } };
+  await Store.set("config/arquivos", S.arquivos).catch(() => { });
+  render(); toast(`${plural(lista.length, "torneio")} de ${ano} ${lista.length === 1 ? "arquivado" : "arquivados"}${onde === "pasta" ? ` em “${nome}”` : ""}.`);
+}
+function validarArquivoAno(d, ano) { return d && d.app === "torneios-park-golf-arquivo" && d.docs && String(d.ano) === String(ano); }
+function carregarArquivo(d) {
+  const ano = String(d.ano);
+  Object.entries(d.docs).forEach(([p, v]) => { const [col, id] = p.split("/"); if (col === "torneios") S.arq.torneios[id] = { ...v, _arquivado: ano }; else if (col === "placares") S.arq.notas[id] = (v && v.notas) || {}; });
+  if (!S.arq.anos.includes(ano)) S.arq.anos.push(ano);
+}
+function fecharConsulta(ano) {
+  Object.keys(S.arq.torneios).forEach(id => { if (S.arq.torneios[id]._arquivado === String(ano)) { delete S.arq.torneios[id]; delete S.arq.notas[id]; } });
+  S.arq.anos = S.arq.anos.filter(a => a !== String(ano));
+}
+async function lerArquivoAnoPasta(ano) {
+  const info = S.arquivos[ano] || {}; const nome = info.arquivo || nomeArquivoAno(ano);
+  const f = await (await Vinc.handle.getFileHandle(nome)).getFile(); return JSON.parse(await f.text());
+}
+async function consultarArquivo(ano) {
+  if (!pastaOk()) { toast("Conecte o Google Drive para abrir o arquivo do ano."); return; }
+  let d = null;
+  try { d = await lerArquivoAnoPasta(ano); } catch (e) { await avisar(`Não foi possível ler “${(S.arquivos[ano] || {}).arquivo || nomeArquivoAno(ano)}” na pasta do Google Drive. Se o arquivo foi movido, use “Abrir arquivo” e escolha-o no computador.`, "Arquivo não encontrado"); return; }
+  if (!validarArquivoAno(d, ano)) { toast("Este não é o arquivo do ano escolhido."); return; }
+  carregarArquivo(d); render(); toast(`Torneios de ${ano} abertos para consulta.`);
+}
+async function abrirArquivoAno(ano, file, modo) {
+  let d = null; try { d = JSON.parse(await file.text()); } catch (e) { }
+  if (!validarArquivoAno(d, ano)) { toast(`Este não é o arquivo de ${ano}.`); return; }
+  if (modo === "restaurar") return restaurarAno(ano, d);
+  carregarArquivo(d); render(); toast(`Torneios de ${ano} abertos para consulta.`);
+}
+async function restaurarAno(ano, d) {
+  if (!d) { if (!pastaOk()) { toast("Conecte o Google Drive para restaurar o ano."); return; } try { d = await lerArquivoAnoPasta(ano); } catch (e) { d = null; } }
+  if (!validarArquivoAno(d, ano)) { toast("Abra o arquivo do ano para restaurar."); return; }
+  const n = Object.keys(d.docs).filter(p => p.startsWith("torneios/")).length;
+  if (!(await confirmar(`Trazer de volta os ${plural(n, "torneio")} de ${ano} para os dados do dia a dia?\n\nO arquivo do ano continua na pasta; você pode apagá-lo depois.`, { titulo: "Restaurar ano", ok: "Restaurar" }))) return;
+  fecharConsulta(ano);
+  const novos = { ...S.torneios };
+  for (const [p, v] of Object.entries(d.docs)) { const [col, id] = p.split("/"); if (col === "torneios") { novos[id] = v; await Store.set(p, v).catch(() => { }); } else if (col === "placares") { await Store.set(p, v).catch(() => { }); cacheNotas[id] = (v && v.notas) || {}; } }
+  S.torneios = novos;
+  const a = { ...S.arquivos }; delete a[ano]; S.arquivos = a; await Store.set("config/arquivos", a).catch(() => { });
+  render(); toast(`Torneios de ${ano} restaurados.`);
+}
+function vArquivo() {
+  const anos = Object.keys(S.arquivos || {}).sort().reverse(); const podeArq = anosArquivaveis().length > 0;
+  if (!anos.length && !podeArq) return "";
+  return `<h2>Anos arquivados</h2>
+  <div class="panel"><p class="muted small" style="margin:0 0 10px">Para manter o app leve depois de alguns anos, os torneios de um ano inteiro podem ir para um arquivo próprio${GD ? " na pasta do Google Drive" : ""}. Um ano arquivado pode ser aberto para consulta (Início, histórico dos jogadores e Ranking do ano) ou restaurado.</p>
+  ${anos.length ? `<div class="tw" style="margin-bottom:12px"><table class="t"><thead><tr><th>Ano</th><th class="r">Torneios</th><th class="r hide-sm">Jogadores</th><th class="hide-sm">Arquivo</th><th></th></tr></thead><tbody>
+  ${anos.map(a => { const i = S.arquivos[a]; const aberto = S.arq.anos.includes(a); const viaPasta = i.onde === "pasta" && Store.mode === "local";
+    const abrir = aberto ? `<button class="btn sm" data-act="arq-fechar" data-ano="${esc(a)}">Fechar consulta</button>` : viaPasta ? `<button class="btn sm" data-act="arq-ver" data-ano="${esc(a)}">Consultar</button>` : `<label class="btn sm">Abrir arquivo<input type="file" accept=".json,application/json" data-arq-ano="${esc(a)}" hidden></label>`;
+    const rest = viaPasta ? `<button class="btn sm ghost" data-act="arq-restaurar" data-ano="${esc(a)}">Restaurar</button>` : `<label class="btn sm ghost">Restaurar<input type="file" accept=".json,application/json" data-arq-ano="${esc(a)}" data-modo="restaurar" hidden></label>`;
+    return `<tr><td class="nm">${esc(a)}${aberto ? ` <span class="chip2 info">em consulta</span>` : ""}</td><td class="r num">${(i.torneios || []).length}</td><td class="r num hide-sm">${i.jogadores ?? ""}</td><td class="hide-sm muted small">${esc(i.arquivo || "")}${i.onde === "baixado" ? " (baixado)" : ""}</td><td class="r" style="white-space:nowrap">${abrir} ${rest}</td></tr>`; }).join("")}
+  </tbody></table></div>` : ""}
+  ${podeArq ? `<button class="btn" data-act="arq-ano">${ic("folder")}Arquivar um ano</button>` : ""}</div>`;
+}
+/* ============ Ranking do ano ============ */
+/* Handicap de um jogador num torneio do ranking ainda não finalizado: o "depois" do último torneio finalizado
+   do mesmo ano (anterior a este) em que ele jogou; sem nenhum, o handicap inicial do ano. */
+function HCP_ANUAL(t, key) {
+  const ano = anoTorneio(t); const cfg = cfgRankingDe(S.ranking, ano);
+  const ref = (t.datas && t.datas[0]) || ""; const cr = String(t.criadoEm || "");
+  let best = null, bd = "", bc = "";
+  Object.values(todosTorneios()).forEach(x => {
+    if (!x.rankingAnual || !x.finalizado || !x.hcpDepois || x.hcpDepois[key] === undefined || x.hcpDepois[key] === null || anoTorneio(x) !== ano) return;
+    const d = (x.datas && x.datas[0]) || ""; const c = String(x.criadoEm || "");
+    if (d > ref || (d === ref && c >= cr)) return;
+    if (!best || d > bd || (d === bd && c > bc)) { best = x; bd = d; bc = c; }
+  });
+  if (best) return +best.hcpDepois[key];
+  return cfg.hcpJog[key] !== undefined && cfg.hcpJog[key] !== null && cfg.hcpJog[key] !== "" ? +cfg.hcpJog[key] : +cfg.hcpInicial;
+}
+function anosRanking() {
+  const s = new Set(Object.values(todosTorneios()).filter(t => t.rankingAnual).map(anoTorneio).filter(Boolean));
+  Object.keys(S.ranking || {}).forEach(a => s.add(a)); s.add(String(new Date().getFullYear()));
+  return [...s].sort().reverse();
+}
+function anoRankingAtual() {
+  if (S.rkAno) return S.rkAno;
+  const comT = [...new Set(Object.values(todosTorneios()).filter(t => t.rankingAnual).map(anoTorneio))].sort().reverse();
+  return comT[0] || String(new Date().getFullYear());
+}
+function dadosRanking(ano) {
+  const cfg = cfgRankingDe(S.ranking, ano);
+  const lista = torneiosRanking(todosTorneios(), ano).map(([tid, t]) => [tid, t, notasDe(tid)]);
+  return { cfg, lista };
+}
+function salvarCfgRanking(ano, patch) {
+  const atual = (S.ranking || {})[ano] || {};
+  S.ranking = { ...(S.ranking || {}), [ano]: { ...atual, ...patch } };
+  Store.set("config/ranking", S.ranking).catch(() => { });
+}
+const lerLista = s => String(s || "").split(/[^0-9-]+/).filter(x => x !== "" && x !== "-").map(Number).filter(n => !isNaN(n));
+function salvarRegraRanking(el) {
+  const ano = anoRankingAtual(); const k = el.dataset.rk; let v = el.value;
+  if (k === "pontos" || k === "hcpAjuste") v = lerLista(v);
+  else if (["minTorneios", "nMelhores", "hcpInicial", "hcpMin", "hcpMax"].includes(k)) v = v === "" ? (k === "hcpMin" || k === "hcpMax" ? null : RANKING_PADRAO[k]) : +v;
+  salvarCfgRanking(ano, { [k]: v });
+  const muda = ["hcpInicial", "hcpAjuste", "hcpMin", "hcpMax", "hcpEscopo", "hcpBase"].includes(k);
+  render(); toast(muda && torneiosRanking(S.torneios, ano).some(([, t]) => t.finalizado) ? "Regra salva. Para aplicar aos torneios já finalizados, use Recalcular handicaps." : "Regra salva.");
+}
+function salvarHcpInicial(el) {
+  const ano = anoRankingAtual(); const cfg = cfgRankingDe(S.ranking, ano); const j = { ...cfg.hcpJog };
+  const raw = el.value.replace(/[^0-9-]/g, ""); if (raw === "" || raw === "-") delete j[el.dataset.hi]; else j[el.dataset.hi] = parseInt(raw, 10);
+  salvarCfgRanking(ano, { hcpJog: j }); render();
+}
+/* Refaz, em ordem de data, o handicap congelado de cada torneio finalizado do ano */
+async function recalcularHcp() {
+  const ano = anoRankingAtual(); if (S.arquivos[ano]) { toast(`O ano ${ano} está arquivado: restaure-o no Início para recalcular.`); return; } const fin = torneiosRanking(S.torneios, ano).filter(([, t]) => t.finalizado);
+  if (!fin.length) { toast("Nenhum torneio finalizado no ranking deste ano."); return; }
+  if (!(await confirmar(`Recalcular o handicap dos ${plural(fin.length, "torneio finalizado", "torneios finalizados")} do ranking de ${ano}, na ordem das datas, com as regras atuais?\n\nOs totais com handicap e as classificações desses torneios podem mudar.`, { titulo: "Recalcular handicaps", ok: "Recalcular" }))) return;
+  const cfg = cfgRankingDe(S.ranking, ano);
+  for (const [tid] of fin) {
+    patchTorneio(tid, { hcp: null, hcpDepois: null });
+    const t = S.torneios[tid]; const notas = await notasDoTorneio(tid);
+    const a = ajusteHcp(cfg, t, S.players, notas); patchTorneio(tid, { hcp: a.antes, hcpDepois: a.depois });
+  }
+  render(); toast("Handicaps recalculados.");
+}
+function mesCurto(t) { const d = t.datas && t.datas[0]; if (!d) return esc(t.nome).slice(0, 8); const [y, m, dd] = d.split("-"); return `${dd}/${m}`; }
+function vRanking() {
+  const anos = anosRanking(); const ano = anoRankingAtual(); const { cfg, lista } = dadosRanking(ano);
+  const fin = lista.filter(([, t]) => t.finalizado); const abertos = lista.length - fin.length;
+  const abas = [["com", "Com handicap"], ["sem", "Sem handicap"], ["hcp", "Handicaps"], ["regras", "Regras"]];
+  if (!abas.some(a => a[0] === S.rkTab)) S.rkTab = "com";
+  const nomeCrit = { pontos: "pontos por colocação", media: `média dos totais (mínimo de ${cfg.minTorneios} torneios)`, melhores: `soma dos ${cfg.nMelhores} melhores totais` }[cfg.criterio] || "pontos por colocação";
+  let corpo = "";
+  if (!lista.length) corpo = `<div class="panel empty"><p><b>Nenhum torneio no ranking de ${esc(ano)}.</b></p><p class="muted">Para um torneio interno contar no ranking, abra-o e marque, na tela Torneio, a opção <b>Torneio interno: conta para o ranking anual</b>. Ajuste antes as regras na aba Regras.</p><div class="bar" style="justify-content:center"><button class="btn" data-rk-tab="regras">Ver regras do ranking</button></div></div>`;
+  if (S.rkTab === "regras") corpo = vRankingRegras(cfg, ano);
+  else if (lista.length && S.rkTab === "hcp") corpo = vRankingHcp(cfg, ano, lista);
+  else if (lista.length) corpo = vRankingTabela(cfg, ano, lista, S.rkTab);
+  return `<div class="ph"><div><h1>Ranking do ano</h1><p class="lead">Consolidado dos torneios internos marcados para o ranking: melhores do ano com e sem handicap, no geral e por categoria.</p></div><div class="ph-a"><select id="rk-ano" aria-label="Ano" style="width:auto">${anos.map(a => `<option ${a === ano ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>${fin.length ? `<button class="btn" data-act="rk-xlsx">${ic("download")}Baixar ranking em Excel</button>` : ""}</div></div>
+  ${lista.length ? `<div class="facts"><div class="fact"><strong class="num">${fin.length}</strong><span>${fin.length === 1 ? "torneio finalizado" : "torneios finalizados"}</span></div><div class="fact"><strong class="num">${abertos}</strong><span>em andamento</span></div><div class="fact"><strong class="num">${new Set(fin.flatMap(([, t]) => (t.grupos || []).flatMap(g => g.jogadores.map(j => j.key)))).size}</strong><span>jogadores no ano</span></div><div class="fact"><strong style="font-size:15px;line-height:1.35">${esc(nomeCrit)}</strong><span>critério</span></div></div>` : ""}
+  <div class="tabs" role="tablist">${abas.map(([k, n]) => `<button class="tab" role="tab" data-rk-tab="${k}" aria-selected="${S.rkTab === k}">${n}</button>`).join("")}</div>
+  ${corpo}`;
+}
+function vRankingTabela(cfg, ano, lista, modo) {
+  const r = rankingAnual(cfg, lista, S.players, modo, ano);
+  if (!r.torneios.length) return `<div class="panel empty"><p>Nenhum torneio do ranking foi finalizado ainda. O ranking aparece aqui a partir do primeiro torneio finalizado.</p></div>`;
+  const crit = r.crit; const vCab = crit === "pontos" ? "Pontos" : crit === "media" ? "Média" : `Soma ${cfg.nMelhores} melhores`;
+  const esc_ = S.rkEsc === "cat" ? "cat" : "geral";
+  const tabela = (rows, titulo) => `${titulo ? `<h2>${esc(titulo)} <span class="muted small">${plural(rows.length, "jogador", "jogadores")}</span></h2>` : ""}
+  <div class="tw"><table class="t podium"><thead><tr><th class="c">Pos.</th><th>Jogador</th><th class="hide-sm">Cidade</th>${esc_ === "geral" ? `<th class="c">Cat.</th>` : ""}<th class="c">Torneios</th>${r.torneios.map(({ t }) => `<th class="r hide-sm" title="${esc(t.nome)}">${mesCurto(t)}</th>`).join("")}<th class="r">${vCab}</th></tr></thead><tbody>
+  ${rows.length ? rows.map(x => `<tr class="${x.pos && x.pos <= 3 ? "prem" : ""} ${x.p.genero === "F" ? "f" : ""}"><td class="c pos num">${x.pos ? x.pos + "º" : "–"}</td><td class="nm">${esc(nomeExib(x.p))}${x.vitorias ? ` <span class="tag lider" title="Vitórias">${x.vitorias}× 1º</span>` : ""}</td><td class="hide-sm">${esc(tc(x.p.cidade, 1))}</td>${esc_ === "geral" ? `<td class="c">${esc(x.cat)}</td>` : ""}<td class="c num">${x.n}</td>${r.torneios.map(({ tid }) => { const c = x.porT[tid]; return `<td class="r num hide-sm">${c ? (crit === "pontos" ? `${c.pts}<span class="muted small"> (${c.pos ? c.pos + "º" : "–"})</span>` : `${c.total}`) : `<span class="muted">–</span>`}</td>`; }).join("")}<td class="r num"><b>${x.valor ?? ""}</b>${x.elegivel ? "" : `<div class="muted small">faltam torneios</div>`}</td></tr>`).join("") : `<tr><td colspan="20" class="empty">Ninguém nesta categoria.</td></tr>`}
+  </tbody></table></div>`;
+  const expl = crit === "pontos" ? `Pontos por colocação em cada torneio (${esc((cfg.pontos || []).map((p, i) => `${i + 1}º ${p}`).join(", "))}); mais pontos vence; empate desfeito pelo número de vitórias. Entre parênteses, a colocação no torneio${esc_ === "cat" ? " dentro da categoria" : " no geral"}.` : crit === "media" ? `Média dos totais ${modo === "com" ? "com" : "sem"} handicap; menor média vence. Só é classificado quem jogou ao menos ${cfg.minTorneios} torneios.` : `Soma dos ${cfg.nMelhores} menores totais ${modo === "com" ? "com" : "sem"} handicap; menor soma vence. Só é classificado quem jogou ao menos ${cfg.nMelhores} torneios.`;
+  return `<div class="bar"><div class="seg" role="radiogroup" aria-label="Agrupamento"><label><input type="radio" name="rk-esc" value="geral" ${esc_ === "geral" ? "checked" : ""}>Geral</label><label><input type="radio" name="rk-esc" value="cat" ${esc_ === "cat" ? "checked" : ""}>Por categoria</label></div></div>
+  <p class="muted small">${expl} Contam só os torneios finalizados. Categoria pela idade que o jogador completa em ${esc(ano)}.</p>
+  ${esc_ === "geral" ? tabela(r.geral) : Object.entries(r.porCat).map(([c, rows]) => tabela(rows, c)).join("")}`;
+}
+function hcpLinhasAno(cfg, ano, lista) {
+  const fin = lista.filter(([, t]) => t.finalizado); const keys = new Set();
+  lista.forEach(([, t]) => (t.grupos || []).forEach(g => g.jogadores.forEach(j => keys.add(j.key))));
+  Object.keys(cfg.hcpJog).forEach(k => keys.add(k));
+  const snaps = {}; lista.forEach(([, t]) => (t.grupos || []).forEach(g => g.jogadores.forEach(j => { snaps[j.key] = j.snap; })));
+  const prox = { rankingAnual: true, datas: [ano + "-12-31"], criadoEm: "9999" };
+  return [...keys].map(k => ({ key: k, p: P(k, snaps[k]) || { nome: k, sobrenome: "" }, ini: cfg.hcpJog[k] !== undefined ? +cfg.hcpJog[k] : null, porT: fin.map(([tid, t]) => ({ tid, antes: t.hcp ? t.hcp[k] : undefined, depois: t.hcpDepois ? t.hcpDepois[k] : undefined })), atual: HCP_ANUAL(prox, k) })).sort((a, b) => byName(a.p, b.p));
+}
+function vRankingHcp(cfg, ano, lista) {
+  const fin = lista.filter(([, t]) => t.finalizado); const rows = hcpLinhasAno(cfg, ano, lista);
+  return `<p class="muted small">Todos começam ${esc(ano)} com handicap <b>${cfg.hcpInicial}</b>, a não ser quem tem um valor próprio na coluna “Inicial”. Depois de cada torneio finalizado, o handicap muda conforme a colocação (${esc((cfg.hcpAjuste || []).map((v, i) => `${i + 1}º ${v > 0 ? "+" : ""}${v}`).join(", ") || "sem ajuste")})${cfg.hcpMax !== null && cfg.hcpMax !== undefined ? `, até no máximo ${cfg.hcpMax}` : ""}. A coluna “Próximo” é o handicap que o jogador leva para o próximo torneio.</p>
+  <div class="bar"><button class="btn" data-act="rk-recalc">Recalcular handicaps</button><span class="muted small">Use depois de mudar as regras ou um handicap inicial, ou de corrigir um torneio antigo.</span></div>
+  <div class="tw scroll"><table class="t"><thead><tr><th>Jogador</th><th class="c" style="min-width:90px">Inicial</th>${fin.map(([, t]) => `<th class="r" title="${esc(t.nome)}">${mesCurto(t)}</th>`).join("")}<th class="r">Próximo</th></tr></thead><tbody>
+  ${rows.map(x => `<tr class="${x.p.genero === "F" ? "f" : ""}"><td class="nm">${esc(nomeExib(x.p))}</td><td class="c"><input type="text" inputmode="numeric" data-hi="${esc(x.key)}" value="${x.ini ?? ""}" placeholder="${cfg.hcpInicial}" aria-label="Handicap inicial de ${esc(nomeExib(x.p))}" style="width:70px;min-height:34px;text-align:center;padding:4px"></td>${x.porT.map(c => c.antes === undefined ? `<td class="r muted">–</td>` : `<td class="r num">${c.antes}${c.depois !== undefined && c.depois !== c.antes ? ` <span class="small" style="color:var(--pri)">→ ${c.depois}</span>` : ""}</td>`).join("")}<td class="r num"><b>${x.atual}</b></td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function vRankingRegras(cfg, ano) {
+  const crit = cfg.criterio;
+  return `<div class="panel"><h3 style="margin-top:0">Como apurar o melhor do ano</h3>
+  <div class="field"><span class="f">Critério</span><div class="seg"><label><input type="radio" name="rk-criterio" data-rk="criterio" value="pontos" ${crit === "pontos" ? "checked" : ""}>Pontos por colocação</label><label><input type="radio" name="rk-criterio" data-rk="criterio" value="media" ${crit === "media" ? "checked" : ""}>Média dos totais</label><label><input type="radio" name="rk-criterio" data-rk="criterio" value="melhores" ${crit === "melhores" ? "checked" : ""}>Soma dos N melhores</label></div></div>
+  ${crit === "pontos" ? `<div class="field"><label class="f" for="rk-pontos">Pontos por colocação (1º, 2º, 3º...)</label><input type="text" id="rk-pontos" data-rk="pontos" value="${esc((cfg.pontos || []).join(", "))}"><span class="muted small">Colocações além da lista não pontuam. No ranking geral vale a colocação geral no torneio; por categoria, a colocação na categoria.</span></div>` : ""}
+  ${crit === "media" ? `<div class="field"><label class="f" for="rk-min">Mínimo de torneios para classificar</label><input type="number" id="rk-min" data-rk="minTorneios" min="1" value="${cfg.minTorneios}" style="max-width:120px"></div>` : ""}
+  ${crit === "melhores" ? `<div class="field"><label class="f" for="rk-n">Quantos melhores resultados contam (N)</label><input type="number" id="rk-n" data-rk="nMelhores" min="1" value="${cfg.nMelhores}" style="max-width:120px"></div>` : ""}
+  </div>
+  <div class="panel"><h3 style="margin-top:0">Handicap do ano</h3>
+  <div class="row2"><div class="field"><label class="f" for="rk-hi">Handicap inicial</label><input type="number" id="rk-hi" data-rk="hcpInicial" value="${cfg.hcpInicial}"></div>
+  <div class="field"><label class="f" for="rk-ha">Ajuste por colocação (1º, 2º, 3º...)</label><input type="text" id="rk-ha" data-rk="hcpAjuste" value="${esc((cfg.hcpAjuste || []).join(", "))}"><span class="muted small">Ex.: 3, 2, 1 = o 1º soma 3 (−13 vira −10), o 2º soma 2, o 3º soma 1. Use números negativos para quem deve ganhar handicap.</span></div></div>
+  <div class="row2"><div class="field"><label class="f" for="rk-hmax">Limite máximo</label><input type="number" id="rk-hmax" data-rk="hcpMax" value="${cfg.hcpMax ?? ""}" placeholder="sem limite"></div>
+  <div class="field"><label class="f" for="rk-hmin">Limite mínimo</label><input type="number" id="rk-hmin" data-rk="hcpMin" value="${cfg.hcpMin ?? ""}" placeholder="sem limite"></div></div>
+  <div class="field"><span class="f">Colocação usada no ajuste</span><div class="seg"><label><input type="radio" name="rk-esc-h" data-rk="hcpEscopo" value="categoria" ${cfg.hcpEscopo !== "geral" ? "checked" : ""}>Na categoria</label><label><input type="radio" name="rk-esc-h" data-rk="hcpEscopo" value="geral" ${cfg.hcpEscopo === "geral" ? "checked" : ""}>No geral</label></div></div>
+  <div class="field"><span class="f">Classificação usada no ajuste</span><div class="seg"><label><input type="radio" name="rk-base" data-rk="hcpBase" value="com" ${cfg.hcpBase !== "sem" ? "checked" : ""}>Com handicap</label><label><input type="radio" name="rk-base" data-rk="hcpBase" value="sem" ${cfg.hcpBase === "sem" ? "checked" : ""}>Sem handicap</label></div></div>
+  <p class="muted small">O total com handicap é a soma dos pontos mais o handicap (−13 tira 13 tacadas). O handicap de cada torneio fica registrado quando ele é finalizado. Estas regras valem para ${esc(ano)}.</p></div>`;
+}
+async function baixarRanking() {
+  const ano = anoRankingAtual(); const { cfg, lista } = dadosRanking(ano);
+  for (const [tid] of lista) await notasDoTorneio(tid);
+  const lista2 = lista.map(([tid, t]) => [tid, t, notasDe(tid)]);
+  const wb = XLSX.utils.book_new();
+  ["com", "sem"].forEach(modo => {
+    const r = rankingAnual(cfg, lista2, S.players, modo, ano); const tcols = r.torneios.map(({ t }) => `${t.nome} (${fmtDate(t.datas && t.datas[0])})`);
+    const vCab = r.crit === "pontos" ? "Pontos" : r.crit === "media" ? "Média" : `Soma ${cfg.nMelhores} melhores`;
+    const linha = (x, escopo) => [x.pos || "", x.p.codigo || "", nomeExib(x.p), x.p.cidade || "", x.cat, x.n, ...r.torneios.map(({ tid }) => { const c = x.porT[tid]; return c ? (r.crit === "pontos" ? c.pts : c.total) : ""; }), x.valor ?? "", x.elegivel ? "" : "faltam torneios"];
+    const cab = ["Posição", "ID", "Jogador", "Cidade", "Categoria", "Torneios", ...tcols, vCab, "Obs."];
+    const geral = [cab, ...r.geral.map(x => linha(x))];
+    const cats = [["Categoria", ...cab]]; Object.entries(r.porCat).forEach(([c, rows]) => rows.forEach(x => cats.push([c, ...linha(x)])));
+    const nome = modo === "com" ? "Com HCP" : "Sem HCP";
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(geral), `${nome} - geral`);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(cats), `${nome} - categorias`);
+  });
+  const fin = lista2.filter(([, t]) => t.finalizado); const hl = hcpLinhasAno(cfg, ano, lista2);
+  const hrows = [["ID", "Jogador", "Inicial", ...fin.flatMap(([, t]) => [`${t.nome} - usado`, `${t.nome} - depois`]), "Próximo"]];
+  hl.forEach(x => hrows.push([x.p.codigo || "", nomeExib(x.p), x.ini ?? cfg.hcpInicial, ...x.porT.flatMap(c => [c.antes ?? "", c.depois ?? ""]), x.atual]));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(hrows), "Handicaps");
+  const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  await baixar(`Ranking ${ano}.xlsx`, new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+}
 function vInicio() {
-  const mk = marcaAtual(); const ts = Object.entries(S.torneios).sort((a, b) => String(b[1].datas?.[0] || "").localeCompare(String(a[1].datas?.[0] || "")));
+  const mk = marcaAtual(); const ts = Object.entries(todosTorneios()).sort((a, b) => String(b[1].datas?.[0] || "").localeCompare(String(a[1].datas?.[0] || "")));
   const fin = ts.filter(([, t]) => t.finalizado); const abertos = ts.filter(([, t]) => !t.finalizado);
   const jog = Object.values(S.players); const pend = pendenciasBase(S.players);
   const res = {}; fin.forEach(([id, t]) => { res[id] = resumoTorneio(id, t); });
@@ -2127,8 +2467,9 @@ function vInicio() {
     <section><h2>Mais vitórias por categoria</h2><div class="panel">${topVit.length ? `<ol class="rank">${topVit.map(r => `<li><span class="${r.p.genero === "F" ? "fem" : ""}">${esc(nomeExib(r.p))}</span><span class="muted small">${esc(tc(r.p.cidade, 1))}</span><b class="num">${plural(r.n, "título")}</b></li>`).join("")}</ol>` : `<p class="muted small" style="margin:0">Ainda sem campeões registrados.</p>`}</div></section></div>
   <h2>Torneios realizados</h2>
   <div class="tw"><table class="t"><thead><tr><th>Torneio</th><th>Data</th><th class="r">Jogadores</th><th class="hide-sm">Agremiação campeã</th><th class="r hide-sm">HIO</th><th></th></tr></thead><tbody>
-  ${fin.map(([id, t]) => `<tr><td class="nm">${esc(t.nome)}${t.importado ? ` <span class="muted small" style="font-weight:400">· importado</span>` : ""}</td><td class="num">${fmtDate(t.datas?.[0])}</td><td class="r num">${res[id].linhas.length}</td><td class="hide-sm">${esc(tc(res[id].agremiacao, 1))}</td><td class="r num hide-sm">${res[id].hio || ""}</td><td class="r"><button class="btn sm" data-act="abrir-t" data-id="${esc(id)}" data-v="resultados">Resultados</button></td></tr>`).join("")}
-  </tbody></table></div>` : ""}`;
+  ${fin.map(([id, t]) => `<tr><td class="nm">${esc(t.nome)}${t.importado ? ` <span class="muted small" style="font-weight:400">· importado</span>` : ""}</td><td class="num">${fmtDate(t.datas?.[0])}</td><td class="r num">${res[id].linhas.length}</td><td class="hide-sm">${esc(tc(res[id].agremiacao, 1))}</td><td class="r num hide-sm">${res[id].hio || ""}</td><td class="r">${t._arquivado ? `<span class="chip2">arquivado ${esc(t._arquivado)}</span>` : `<button class="btn sm" data-act="abrir-t" data-id="${esc(id)}" data-v="resultados">Resultados</button>`}</td></tr>`).join("")}
+  </tbody></table></div>` : ""}
+  ${vArquivo()}`;
 }
 /* ============ 1. Jogadores ============ */
 function filtrarJogadores() {
@@ -2361,7 +2702,9 @@ function vTorneio() {
     ${t.dias == 2 ? `<div class="field"><span class="f">Resultado final</span><div class="seg"><label><input type="radio" name="t-fmt" value="soma" ${t.formato !== "melhor" ? "checked" : ""}>Soma dos 2 dias</label><label><input type="radio" name="t-fmt" value="melhor" ${t.formato === "melhor" ? "checked" : ""}>Melhor dia</label></div></div>` : ""}
     <div class="field"><label class="f" for="t-prem">Premiados por categoria</label><input type="number" id="t-prem" min="1" max="20" value="${esc(t.premiados)}" style="max-width:120px"></div>
   </div><p class="muted small">Menor pontuação vence. O handicap, se houver, é somado ao total. Empates dividem a mesma colocação.</p>
-  <label class="chk"><input type="checkbox" id="t-fed" ${t.exigirFederado ? "checked" : ""}> Avisar quando um inscrito não for federado</label></div>
+  <label class="chk"><input type="checkbox" id="t-fed" ${t.exigirFederado ? "checked" : ""}> Avisar quando um inscrito não for federado</label>
+  <label class="chk"><input type="checkbox" id="t-rank" ${t.rankingAnual ? "checked" : ""} ${t.finalizado ? "disabled" : ""}> Torneio interno: conta para o ranking anual de ${esc(anoTorneio(t))}</label>
+  ${t.rankingAnual ? `<p class="muted small" style="margin:-4px 0 0 30px">O handicap de cada jogador é calculado pelo ranking do ano e ajustado pela colocação. Regras em <button class="linkish" data-go="ranking" style="color:var(--pri)">Ranking do ano</button>.</p>` : ""}</div>
   <h2>Classificação por agremiação</h2>
   <div class="panel"><div class="row2">
     <div class="field"><span class="f">Regra</span><div class="seg"><label><input type="radio" name="t-agm" value="melhores" ${t.agremModo !== "media" ? "checked" : ""}>Soma dos melhores</label><label><input type="radio" name="t-agm" value="media" ${t.agremModo === "media" ? "checked" : ""}>Média de todos</label></div></div>
@@ -2769,7 +3112,9 @@ async function finalizarTorneio() {
   const msg = `Finalizar “${t.nome}”?\n\n` + (p.semPontos.length ? `Atenção: ${plural(p.semPontos.length, "jogador está", "jogadores estão")} sem pontos e ${p.semPontos.length === 1 ? "ficará" : "ficarão"} fora da classificação: ${p.semPontos.slice(0, 8).map(l => l.p.nome + " " + l.p.sobrenome).join(", ")}${p.semPontos.length > 8 ? "…" : ""}.\n\n` : "") + `Pontos, inscrições e grupos ficam bloqueados (dá para reabrir depois, se precisar corrigir). ` + (Store.mode === "local" ? (Vinc.estado === "conectado" ? `A planilha final, a consolidada e a premiação serão gravadas na pasta “${Vinc.nome}” do Google Drive.` : `A planilha final será baixada. Conecte o Google Drive para que ela vá direto para a pasta.`) : `A planilha final será baixada.`);
   if (!(await confirmar(msg, { titulo: "Finalizar torneio", ok: "Finalizar torneio" }))) return;
   clearTimeout(timerNotas); if (Object.keys(pendNotas).length) { const pn = pendNotas; pendNotas = {}; await Store.update("placares/" + S.atual, { notas: pn }).catch(() => Store.set("placares/" + S.atual, { notas: S.notas })); }
-  patchTorneio(S.atual, { finalizado: { em: new Date().toISOString() }, travado: true });
+  const fimPatch = { finalizado: { em: new Date().toISOString() }, travado: true };
+  if (t.rankingAnual) { const a = ajusteHcp(cfgRankingDe(S.ranking, anoTorneio(t)), t, S.players, S.notas); fimPatch.hcp = a.antes; fimPatch.hcpDepois = a.depois; }
+  patchTorneio(S.atual, fimPatch);
   S.resTab = "class"; render();
   await publicarFinal(true);
   const tid = S.atual; S.recemFinalizado = tid; definirAtual(null); irPara("inicio");
@@ -2789,7 +3134,7 @@ async function publicarFinal(aoFinalizar) {
 async function reabrirTorneio() {
   const t = T(); if (!t || !t.finalizado) return;
   if (!(await confirmar(`Reabrir “${t.nome}” para correções? Pontos, inscrições e grupos voltam a poder ser alterados. Depois, finalize de novo para atualizar os resultados finais.`, { titulo: "Reabrir torneio", ok: "Reabrir" }))) return;
-  patchTorneio(S.atual, { finalizado: null }); render(); toast("Torneio reaberto. Os grupos continuam travados.");
+  patchTorneio(S.atual, { finalizado: null, ...(t.rankingAnual ? { hcp: null, hcpDepois: null } : {}) }); render(); toast("Torneio reaberto. Os grupos continuam travados.");
 }
 function vAgrem(t) {
   const { linhas } = classificar(t, S.players, S.notas); const r = classificarAgremiacoes(t, linhas);
@@ -2899,8 +3244,8 @@ function renderResultadosParcial() {
   const t = T(); const b = $("#res-body"); if (!b || !t) return render();
   if (S.resTab !== "lancar") { b.innerHTML = { class: vClass, agrem: vAgrem, hio: vHio }[S.resTab](t); return; }
   $$("tr[data-row]").forEach(tr => {
-    const k = tr.dataset.row; const n = S.notas[k] || {}; const tt = totalDe(n, t);
-    $$("input[data-sc]", tr).forEach(inp => { if (inp === document.activeElement) return; const [f, i] = inp.dataset.sc.split(":"); const v = f === "h" ? n.h : f === "hio" ? n.hio : (n[f] || [])[+i]; inp.value = v ?? ""; });
+    const k = tr.dataset.row; const n = S.notas[k] || {}; const tt = totalDe(n, t, k);
+    $$("input[data-sc]", tr).forEach(inp => { if (inp === document.activeElement) return; const [f, i] = inp.dataset.sc.split(":"); const v = f === "h" ? (t.rankingAnual ? tt.h : n.h) : f === "hio" ? n.hio : (n[f] || [])[+i]; inp.value = v ?? ""; });
     const s1 = $(".s1", tr), s2 = $(".s2", tr), to = $(".tot", tr);
     if (s1) s1.textContent = tt.s1 ?? ""; if (s2) s2.textContent = tt.s2 ?? ""; if (to) to.textContent = tt.total ?? "";
   });
@@ -2916,25 +3261,27 @@ function vLancar(t) {
     const js = g.jogadores.filter(j => { const p = P(j.key, j.snap); return !q || norm(`${p.codigo} ${p.nome} ${p.sobrenome}`).includes(q); });
     if (!js.length) return "";
     return `<tr class="gsep"><td colspan="${4 + dias.length * (C.length + 1) + 2}">Grupo ${esc(rotulo(g.id))}${ms && g.turma ? ` <span class="muted small">turma ${g.turma} · ${dias.map(d => `${d}º dia em ${esc(sedeDe(t, g, d))}`).join(" · ")}</span>` : ""}</td></tr>` + js.map(j => {
-      const p = P(j.key, j.snap); const n = S.notas[j.key] || {}; const tt = totalDe(n, t);
+      const p = P(j.key, j.snap); const n = S.notas[j.key] || {}; const tt = totalDe(n, t, j.key);
       return `<tr data-row="${esc(j.key)}" class="${p.genero === "F" ? "f" : ""}"><td class="l nm">${esc(nomeExib(p))}</td><td>${esc(categoriaDe(p, t))}</td>
-      <td><input type="text" inputmode="numeric" ${t.finalizado ? "disabled" : ""} data-sc="h" value="${esc(n.h ?? "")}" aria-label="Handicap de ${esc(tc(p.nome))}"></td>
+      <td><input type="text" inputmode="numeric" ${t.finalizado || t.rankingAnual ? "disabled" : ""} data-sc="h" value="${esc((t.rankingAnual ? tt.h : n.h) ?? "")}" aria-label="Handicap de ${esc(tc(p.nome))}" ${t.rankingAnual ? `title="Calculado pelo ranking anual"` : ""}></td>
       ${dias.map(d => C.map((c, i) => `<td><input type="text" inputmode="numeric" ${t.finalizado ? "disabled" : ""} data-sc="d${d}:${i}" value="${esc((n["d" + d] || [])[i] ?? "")}" aria-label="${esc(tc(p.nome))}, ${d}º dia, campo ${c}"></td>`).join("") + `<td class="sub num s${d}">${tt["s" + d] ?? ""}</td>`).join("")}
       <td class="tot num">${tt.total ?? ""}</td><td>${(() => { const a = analisarHIO(n.hio, t); const err = a.invalidos.length > 0; return `<input type="text" class="hio${err ? " err" : ""}" ${t.finalizado ? "disabled" : ""} data-sc="hio" value="${esc(n.hio ?? "")}" placeholder="ex.: A-1, B-5" aria-label="Hole in one de ${esc(tc(p.nome))}" aria-invalid="${err}" title="Formato do buraco: campo e número, ex.: A-1. Mais de um: separe por vírgula, ex.: A-1, B-5"><span class="hion num${err ? " err" : ""}">${err ? "use A-1" : a.validos.length > 1 ? "×" + a.validos.length : ""}</span>`; })()}</td></tr>`;
     }).join("");
   }).join("");
   return `<div class="bar"><div class="grow"><input type="search" id="q-res" placeholder="Buscar jogador" value="${esc(f.q)}" aria-label="Buscar jogador"></div>${opSede}<select id="r-grupo" style="width:auto" aria-label="Grupo"><option value="">Todos os grupos</option>${gs.filter(naSede).map(g => `<option value="${esc(g.id)}" ${f.grupo === g.id ? "selected" : ""}>${esc(rotulo(g.id))}${ms && g.turma ? ` (turma ${g.turma})` : ""}</option>`).join("")}</select></div>
   <div class="tw scroll"><table class="sc"><thead><tr><th class="l">Jogador</th><th>Cat.</th><th>HCP</th>${dias.map(d => C.map(c => `<th>${c}${d > 1 ? d : ""}</th>`).join("") + `<th>${dias.length > 1 ? d + "º dia" : "Soma"}</th>`).join("")}<th>Total</th><th>Hole in one</th></tr></thead><tbody>${linhas || `<tr><td colspan="20" class="empty">Nenhum jogador encontrado.</td></tr>`}</tbody></table></div>
-  <p class="muted small">Os pontos são salvos automaticamente enquanto você digita. Use Tab para ir ao próximo campo.</p>
+  <p class="muted small">Os pontos são salvos automaticamente enquanto você digita. Use Tab para ir ao próximo campo.${t.rankingAnual ? ` O HCP vem do ranking anual de ${esc(anoTorneio(t))} e não é digitado aqui.` : ""}</p>
   <div class="panel" style="margin-top:16px"><b>Lançando pontos em mais de um computador?</b><p class="small muted" style="margin:4px 0 10px">Em cada computador extra, use <b>Exportar pontos</b> e leve o arquivo (pendrive, e-mail, WhatsApp) para o computador principal, que usa <b>Importar pontos</b>. Os lançamentos são juntados por jogador; se o mesmo jogador foi lançado nos dois, fica o lançamento mais recente.</p>
   <div class="bar" style="margin:0"><button class="btn" data-act="exp-pontos">Exportar pontos deste computador</button>${t.finalizado ? "" : `<label class="btn">Importar pontos de outro computador<input type="file" id="imp-pontos" accept=".json,application/json" hidden></label>`}</div></div>`;
 }
 function vClass(t) {
-  const { porCat, linhas } = classificar(t, S.players, S.notas);
+  const sem = !!t.rankingAnual && S.resHcp === "sem";
+  const { porCat, linhas } = classificar(t, S.players, S.notas, { semHcp: sem });
   const lanc = linhas.filter(l => l.total !== null).length; const hioTot = linhas.reduce((a, l) => a + l.hioN, 0); const hioJog = linhas.filter(l => l.hioN).length;
   const hioErr = linhas.filter(l => analisarHIO((S.notas[l.key] || {}).hio, t).invalidos.length);
   return `<div class="facts"><div class="fact"><strong class="num">${lanc}</strong><span>de ${linhas.length} jogadores com pontos</span></div><div class="fact"><strong class="num">${hioTot}</strong><span>${hioTot === 1 ? "hole in one" : "holes in one"}${hioJog ? ` (${plural(hioJog, "jogador", "jogadores")})` : ""}</span></div></div>
   ${hioErr.length ? `<div class="note bad"><b>Hole in one em formato errado:</b> ${hioErr.map(l => esc(nomeExib(l.p)) + " (“" + esc((S.notas[l.key] || {}).hio) + "”)").join(", ")}. Corrija em Lançar pontos usando o formato do buraco, como A-1. Esses lançamentos não entram na contagem.</div>` : ""}
+  ${t.rankingAnual ? `<div class="bar"><div class="seg" role="radiogroup" aria-label="Classificação"><label><input type="radio" name="res-hcp" value="com" ${!sem ? "checked" : ""}>Com handicap</label><label><input type="radio" name="res-hcp" value="sem" ${sem ? "checked" : ""}>Sem handicap</label></div></div>` : ""}
   <div class="bar"><button class="btn pri" data-act="baixar-prem">Baixar premiação para imprimir</button><button class="btn" data-act="baixar-consolidado" title="Todos os torneios numa planilha só">Planilha consolidada de todos os torneios</button><button class="btn" data-act="exp-res">Baixar resultados em Excel</button></div>
   ${Object.entries(porCat).map(([c, arr]) => `<h2>${esc(c)} <span class="muted small">${plural(arr.length, "jogador", "jogadores")}</span></h2>
   <div class="tw"><table class="t podium"><thead><tr><th class="c">Pos.</th><th>Jogador</th><th class="hide-sm">Cidade</th><th class="c hide-sm">Grupo</th>${t.dias == 2 ? `<th class="r">1º dia</th><th class="r">2º dia</th>` : `<th class="r">Soma</th>`}<th class="r">HCP</th><th class="r">Total</th></tr></thead><tbody>
@@ -2960,7 +3307,7 @@ async function exportar(tipo) {
     const C = t.campos; const dias = t.dias == 2 ? [1, 2] : [1];
     const head = ["CATEGORIA", "COLOCAÇÃO", "ID", "NOME", "SOBRENOME", "CIDADE", "GRUPO", "HANDICAP"]; dias.forEach(d => { C.forEach(c => head.push(c + (d > 1 ? d : ""))); head.push(`SUBTOTAL ${d}º DIA`); }); head.push("TOTAL", "HOLE IN ONE", "QTD HOLE IN ONE");
     const rows = [head]; const { porCat } = classificar(t, S.players, S.notas);
-    Object.entries(porCat).forEach(([c, arr]) => arr.forEach(l => { const n = S.notas[l.key] || {}; const r = [c, l.pos || "", l.p.codigo, l.p.nome, l.p.sobrenome, l.p.cidade, l.grupo, n.h ?? ""]; dias.forEach(d => { C.forEach((_, i) => r.push((n["d" + d] || [])[i] ?? "")); r.push(l["s" + d] ?? ""); }); r.push(l.total ?? "", l.hio || "", l.hioN || ""); rows.push(r); }));
+    Object.entries(porCat).forEach(([c, arr]) => arr.forEach(l => { const n = S.notas[l.key] || {}; const r = [c, l.pos || "", l.p.codigo, l.p.nome, l.p.sobrenome, l.p.cidade, l.grupo, l.h ?? ""]; dias.forEach(d => { C.forEach((_, i) => r.push((n["d" + d] || [])[i] ?? "")); r.push(l["s" + d] ?? ""); }); r.push(l.total ?? "", l.hio || "", l.hioN || ""); rows.push(r); }));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "RESULTADO"); nome = `${t.nome} - resultados.xlsx`;
   }
   const buf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
@@ -2989,6 +3336,7 @@ document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]"); if (!el) {
     const pv = e.target.closest("[data-prev]"); if (pv) { S.prevDoc = pv.dataset.prev; render(); return; }
     const rt = e.target.closest("[data-rtab]"); if (rt) { S.resTab = rt.dataset.rtab; render(); return; }
+    const rk = e.target.closest("[data-rk-tab]"); if (rk) { S.rkTab = rk.dataset.rkTab; render(); return; }
     return;
   }
   const a = el.dataset.act; const t = T();
@@ -3007,7 +3355,13 @@ document.addEventListener("click", e => {
     case "novo-torneio": criarTorneio(false); break;
     case "dup-torneio": criarTorneio(true); break;
     case "usar-t": definirAtual(el.dataset.id); break;
-    case "abrir-t": { definirAtual(el.dataset.id); const v = el.dataset.v || "torneio"; if (v === "resultados") S.resTab = "class"; irPara(v); break; }
+    case "arq-ano": arquivarAno(); break;
+    case "arq-ver": consultarArquivo(el.dataset.ano); break;
+    case "arq-fechar": fecharConsulta(el.dataset.ano); render(); break;
+    case "arq-restaurar": restaurarAno(el.dataset.ano); break;
+    case "abrir-t": { if (S.arq.torneios[el.dataset.id]) { toast("Torneio arquivado: aparece no Início, no histórico dos jogadores e no Ranking do ano, só para consulta."); break; } definirAtual(el.dataset.id); const v = el.dataset.v || "torneio"; if (v === "resultados") S.resTab = "class"; irPara(v); break; }
+    case "rk-xlsx": baixarRanking(); break;
+    case "rk-recalc": recalcularHcp(); break;
     case "fechar-fim": S.recemFinalizado = null; render(); break;
     case "fechar-t": definirAtual(null); irPara("inicio"); break;
     case "proximo-t": { const id = el.dataset.id; if (id && S.torneios[id]) { S.atual = id; criarTorneio(true); } else criarTorneio(false); S.recemFinalizado = null; break; }
@@ -3065,7 +3419,7 @@ document.addEventListener("input", e => {
     if (f === "hio") { n.hio = el.value.trim(); marcarHIO(el, t); }
     else { const raw = el.value.replace(/[^0-9-]/g, ""); if (raw !== el.value) el.value = raw; const v = raw === "" || raw === "-" ? null : parseInt(raw, 10); if (f === "h") n.h = v; else { const arr = (n[f] || []).slice(); while (arr.length < t.campos.length) arr.push(null); arr[+i] = v; n[f] = arr; } }
     patchNota(k, n);
-    const tt = totalDe(n, t); const s1 = $(".s1", tr), s2 = $(".s2", tr), to = $(".tot", tr);
+    const tt = totalDe(n, t, k); const s1 = $(".s1", tr), s2 = $(".s2", tr), to = $(".tot", tr);
     if (s1) s1.textContent = tt.s1 ?? ""; if (s2) s2.textContent = tt.s2 ?? ""; if (to) to.textContent = tt.total ?? "";
   }
 });
@@ -3075,8 +3429,14 @@ document.addEventListener("change", e => {
   if (el.id === "imp-torneio") { if (el.files[0]) importarTorneio(el.files[0]); el.value = ""; return; }
   if (el.id === "imp-pontos") { if (el.files[0]) importarPontos(el.files[0]); el.value = ""; return; }
   if (el.name === "t-idade" && T()) { patchTorneio(S.atual, { regraIdade: el.value }); render(); toast(el.value === "data" ? "Categorias pela idade na data do torneio." : "Categorias pela idade que o jogador completa no ano."); return; }
+  if (el.name === "res-hcp") { S.resHcp = el.value; render(); return; }
+  if (el.dataset && el.dataset.rk) { salvarRegraRanking(el); return; }
+  if (el.dataset && el.dataset.hi !== undefined) { salvarHcpInicial(el); return; }
+  if (el.id === "rk-ano") { S.rkAno = el.value; render(); return; }
+  if (el.name === "rk-esc") { S.rkEsc = el.value; render(); return; }
   if (el.name === "t-agm") { patchTorneio(S.atual, { agremModo: el.value }); render(); return; }
   if (el.id === "t-agn") { patchTorneio(S.atual, { agremN: Math.max(1, Math.min(20, +el.value || 4)) }); render(); return; }
+  if (el.dataset && el.dataset.arqAno) { const f = el.files[0]; const ano = el.dataset.arqAno; el.value = ""; if (f) abrirArquivoAno(ano, f, el.dataset.modo); return; }
   if (el.id === "abrir-dados" || el.id === "abrir-dados2") { if (el.files[0]) abrirArquivoDados(el.files[0]); el.value = ""; return; }
   if (el.id === "sel-all") { const s = S.selJog || (S.selJog = new Set()); filtrarJogadores().forEach(([k]) => el.checked ? s.add(k) : s.delete(k)); render(); return; }
   if (el.classList.contains("sel")) { const s = S.selJog || (S.selJog = new Set()); el.checked ? s.add(el.dataset.k) : s.delete(el.dataset.k); render(); return; }
@@ -3099,6 +3459,7 @@ document.addEventListener("change", e => {
   else if (el.name === "t-fmt") { patchTorneio(S.atual, { formato: el.value }); render(); }
   else if (el.id === "t-prem") { patchTorneio(S.atual, { premiados: Math.max(1, +el.value || 5) }); render(); }
   else if (el.id === "t-fed") { patchTorneio(S.atual, { exigirFederado: el.checked }); }
+  else if (el.id === "t-rank") { patchTorneio(S.atual, { rankingAnual: el.checked }); render(); toast(el.checked ? `Torneio incluído no ranking anual de ${anoTorneio(T())}.` : "Torneio retirado do ranking anual."); }
   else if (el.dataset.man !== undefined && S.manual) { const k = el.dataset.man; if (el.value) S.manual.mapa[k] = el.value; else delete S.manual.mapa[k]; const y = window.scrollY; render(); window.scrollTo(0, y); const s = $(`select[data-man="${CSS.escape(k)}"]`); if (s) s.focus(); }
   else if (el.id === "man-sem" && S.manual) { S.manual.soSem = el.checked; const y = window.scrollY; render(); window.scrollTo(0, y); }
   else if (el.id === "g-cid") { patchTorneio(S.atual, { evitarCidade: el.checked }); reagrupar(true); }
@@ -3115,13 +3476,15 @@ document.addEventListener("change", e => {
 
 /* ============ Início ============ */
 async function iniciar() {
-  const v = location.hash.slice(1); if (v === "inicio" || VIEWS.some(x => x[0] === v)) S.view = v;
+  const v = location.hash.slice(1); if (v === "inicio" || v === "ranking" || VIEWS.some(x => x[0] === v)) S.view = v;
   render();
   await Store.init();
   const timer = setTimeout(() => { S.demora = true; render(); }, 10000);
   let got = { base: false, cfg: false, tor: false };
   const pronto = () => { if (got.base && got.cfg && got.tor && S.carregando) { S.carregando = false; clearTimeout(timer); S.demora = false; if (S.atual && (!S.torneios[S.atual] || S.torneios[S.atual].finalizado)) { S.atual = null; Store.set("config/app", { atual: null }); } if (!S.atual) { const abertos = Object.entries(S.torneios).filter(([, x]) => !x.finalizado).sort((a, b) => String(b[1].datas?.[0] || "").localeCompare(String(a[1].datas?.[0] || ""))); if (abertos.length) definirAtual(abertos[0][0]); } else assinarPlacar(); render(); if (Store.mode === "local") iniciarVinculo(); } };
   Store.watchDoc(BASE_DOC, (d, md) => { S.players = (d && d.jogadores) || {}; if (!md || !md.fromCache) got.base = true; pronto(); if (!S.carregando && !$("#dlg").open) render(); }, e => { onDbErr(e); got.base = true; pronto(); });
+  Store.watchDoc("config/arquivos", d => { S.arquivos = d || {}; if (!S.carregando && S.view === "inicio") render(); }, () => { });
+  Store.watchDoc("config/ranking", d => { S.ranking = d || {}; if (!S.carregando && (S.view === "ranking" || S.view === "resultados")) render(); }, () => { });
   Store.watchDoc("config/marca", d => { S.marca = d || {}; renderTop(); setTimeout(migrarMarca, 0); }, () => { });
   Store.watchDoc("config/app", (d, md) => { const novo = d && d.atual; if (!md || !md.fromCache) got.cfg = true; if (novo && novo !== S.atual) { S.atual = novo; if (!S.carregando) assinarPlacar(); } pronto(); if (!S.carregando) render(); }, e => { onDbErr(e); got.cfg = true; pronto(); });
   Store.watchCol("torneios", (docs, md) => { const m = {}; docs.forEach(d => { const { id, ...rest } = d; m[id] = { ...rest, ...(pendTorneio[id] || {}) }; }); S.torneios = m; if (!md || !md.fromCache) got.tor = true; pronto(); if (!S.carregando && !$("#dlg").open) render(); }, e => { onDbErr(e); got.tor = true; pronto(); });
